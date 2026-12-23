@@ -1,8 +1,12 @@
-import Rooms.Dims
+module
+
+public import Rooms.Dims
 
 /-! # Parts of a complex
 
 `res S Y`: the quads of `Y` with the links between them. -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset Classical
 

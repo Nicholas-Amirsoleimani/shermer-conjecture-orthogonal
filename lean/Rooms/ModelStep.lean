@@ -1,6 +1,10 @@
-import Rooms.Model
+module
+
+public import Rooms.Model
 
 /-! # Every cutting has a model: the step -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex
 

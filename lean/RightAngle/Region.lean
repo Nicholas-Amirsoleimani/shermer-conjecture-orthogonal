@@ -1,11 +1,15 @@
-import RightAngle.Seven
-import RightAngle.Trees
-import RightAngle.Induct
+module
+
+public import RightAngle.Seven
+public import RightAngle.Trees
+public import RightAngle.Induct
 
 /-! # Proposition 7 for a region of a complex
 
 A rainbow colouring of the `QuadTree` that shows a piece `K` gives colours to the corners of the
 quads of `K`; there are no breaks. (5.1): `Rt = +1` in the `QuadTree` means opposite signed pairs. -/
+
+@[expose] public section
 
 namespace RightAngle
 

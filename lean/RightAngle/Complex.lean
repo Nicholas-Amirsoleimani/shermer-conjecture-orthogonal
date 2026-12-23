@@ -1,13 +1,17 @@
-import RightAngle.Defs
+module
 
-/-! # Complexes of quads (paper2, section 3): THE INTERFACE
+public import RightAngle.Defs
+
+/-! # Complexes of quads: THE INTERFACE
 
 This file holds all words needed to read Theorem 3 (`Theorem3Statement`). It is kept stable: the
-folder `rooms` builds a `QuadComplex` from a real room and proves `Connected`, `InC`, `Planar`.
+folder `Rooms` builds a `QuadComplex` from a real room and proves `Connected`, `InC`, `Planar`.
 
 A quad has the corners 0, 1, 2, 3 in counterclockwise order; corner `i` is black if `i` is even,
 white if `i` is odd. Side `i` goes from corner `i` to corner `i + 1`. So a side is *even* (its first
 end is black) if its number is even. A side of a complex is a pair (quad, number). -/
+
+@[expose] public section
 
 open Finset Classical
 

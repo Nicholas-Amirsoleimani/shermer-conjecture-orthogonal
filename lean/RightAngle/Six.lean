@@ -1,4 +1,6 @@
-import RightAngle.Cut
+module
+
+public import RightAngle.Cut
 
 /-! # Lemma 6 (how the sign is counted along one track)
 
@@ -6,6 +8,8 @@ import RightAngle.Cut
 `al` that crosses `r` and ends at an exit `p` on the side `a` has at `p` the pair `{v, v + al}`,
 turned as many times as the way to `p` goes straight, and once more for every track of colour `al`
 that crosses `r` before it. On the side `c` the same with `u`. -/
+
+@[expose] public section
 
 namespace RightAngle
 

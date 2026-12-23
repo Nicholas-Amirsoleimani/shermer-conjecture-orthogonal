@@ -1,4 +1,6 @@
-import Rooms.Interface
+module
+
+public import Rooms.Interface
 
 /-!
 # Balance (Lemma 2 of the text, for abstract complexes)
@@ -7,6 +9,8 @@ import Rooms.Interface
 `b s` = what lies beyond the side `s`, in units of 180 degrees.
 From these numbers: in every region, (links inside) + (four-ways) <= (quads).
 -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset Classical
 

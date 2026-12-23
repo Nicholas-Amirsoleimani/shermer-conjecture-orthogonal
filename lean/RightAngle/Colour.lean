@@ -1,8 +1,12 @@
-import RightAngle.Defs
+module
+
+public import RightAngle.Defs
 
 /-! # The group of the four colours
 
 The axis of the pair `{u, v}` is `u + v`; the three axes are the three non-zero elements. -/
+
+@[expose] public section
 
 namespace RightAngle
 

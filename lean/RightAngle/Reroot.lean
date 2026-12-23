@@ -1,6 +1,10 @@
-import RightAngle.Labelled
+module
+
+public import RightAngle.Labelled
 
 /-! # Cutting the same tree at another place, and the system of tracks of a tree -/
+
+@[expose] public section
 
 open Finset Classical
 

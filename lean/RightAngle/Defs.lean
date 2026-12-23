@@ -1,7 +1,9 @@
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # The words of the theorem
@@ -13,6 +15,8 @@ What lies on each side of the cut is a `Side`: nothing (`closed`), an exit with 
 which is entered through that side and has three further sides `a`, `b`, `c`, in counterclockwise
 order after the side of entry.  So `b` is straight ahead, `a` and `c` are the two turns.
 -/
+
+@[expose] public section
 
 namespace RightAngle
 

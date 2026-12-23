@@ -1,11 +1,15 @@
-import RightAngle.Complex
-import RightAngle.Trees
+module
+
+public import RightAngle.Complex
+public import RightAngle.Trees
 
 /-! # Tracks as classes of sides, and the basic count (SP)
 
 `Body`: a finite set `K` of quads with some of their sides linked in pairs (`lk s = s`: no link).
 A track is a class of sides under "opposite side" and "over the link". In a tree every
 nonempty saturated set `X` of sides has at least (crossings inside, counted twice) + 2 ends. -/
+
+@[expose] public section
 
 open Finset Classical
 

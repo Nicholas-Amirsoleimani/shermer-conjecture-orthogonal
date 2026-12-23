@@ -1,5 +1,7 @@
-import Rooms.Tile
-import Rooms.Interface
+module
+
+public import Rooms.Tile
+public import Rooms.Interface
 
 /-!
 # The complex of quads of a cutting
@@ -8,6 +10,8 @@ import Rooms.Interface
 Corner `i` of the quad `q` is an end of the wall `cw (q, i)`: the black end if `i` is even, the white
 end if `i` is odd.  `Model.exists`: every cutting has a model; the quads are added one by one.
 -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex
 

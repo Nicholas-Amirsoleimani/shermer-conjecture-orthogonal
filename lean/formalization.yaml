@@ -1,0 +1,252 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Shermer's conjecture for orthogonal polygons with holes: floor((n+h)/4) vertex guards"
+  description: >-
+    A Lean 4 and Mathlib proof of an art gallery theorem: every polygon with h holes and n corners
+    altogether, all of whose edges are horizontal or vertical, can be guarded by at most
+    floor((n+h)/4) guards placed at corners. The upper bound was conjectured by T. Shermer in the
+    1980s. As far as we know, it was proved before only for h ≤ 2 and for polygons that have a
+    quadrilateralization whose dual graph is a cactus. The region is given as a compact set P in
+    the plane that is the closure of its interior and whose boundary is the union of h + 1
+    pairwise disjoint simple polygons with horizontal and vertical edges. A guard at g sees x if
+    the segment from g to x lies in P. Corners need not be in general position. The proof cuts P
+    into convex quadrilaterals and colors their corners with four colors so that every
+    quadrilateral has all four colors and, summed over all corners, at most h additional colors
+    are used. The guards are the corners that carry the rarest color. That the bound is attained
+    for some polygons for every h is shown in the accompanying paper, not in Lean.
+  authors:
+    - "Nicholas Amirsoleimani"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Nicholas Amirsoleimani"
+
+classification:
+  arxiv: [cs.CG, math.CO]
+  msc2020: [68U05, 05C10, 05C15, 52C99]
+
+sources:
+  - title: "A proof of Shermer's conjecture for orthogonal polygons with holes"
+    authors:
+      - "Nicholas Amirsoleimani"
+    type: paper
+    location: "paper/main.pdf in this repository (30 pages, 23 December 2026)"
+    relationship: formalizes
+    note: >-
+      Theorem 1.2 of the paper is the theorem proved here. The paper is a preprint. It has not been
+      peer reviewed, and no human expert has checked it yet. The formal proof follows a route that
+      differs in places from the paper (see fidelity and Section 12 of the paper), so Lean verifies
+      the theorem, not every sentence of the paper.
+    license: "CC-BY-4.0"
+    author_endorsement: participated
+  - title: "Art Gallery Theorems and Algorithms"
+    authors:
+      - "Joseph O'Rourke"
+    contributors:
+      - name: "Thomas C. Shermer"
+        role: "proposer of the conjecture"
+    type: book
+    location: "Oxford University Press, 1987, Conjecture 5.4"
+    relationship: background
+    note: >-
+      Source of the conjecture: floor((n+h)/4) vertex guards are sufficient for orthogonal polygons
+      with n vertices and h holes. The book proves the bound floor((n+2h)/4) (Theorem 5.1) and
+      gives Shermer's proof for h = 1 (Theorem 5.5).
+  - title: "Recent results in art galleries"
+    authors:
+      - "Thomas C. Shermer"
+    type: paper
+    id: "doi:10.1109/5.163407"
+    location: "Proceedings of the IEEE 80(9), 1992, 1384-1399, Conjecture 4"
+    relationship: background
+    note: >-
+      States the conjecture with an equality sign. The theorem proved here is the upper bound, as in
+      O'Rourke's book. Shermer's other conjecture, floor((n+h)/3) for polygons with edges in
+      arbitrary directions, is a different statement and is not claimed here.
+  - title: "Orthogonal art galleries with holes: a coloring proof of Aggarwal's theorem"
+    authors:
+      - "Paweł Żyliński"
+    type: paper
+    id: "doi:10.37236/1046"
+    location: "Electronic Journal of Combinatorics 13, 2006, Research Paper 20"
+    relationship: background
+    note: >-
+      Proves the bound for polygons that have a quadrilateralization whose dual graph is a cactus.
+      Colorings of the parts are matched there by permuting colors, as in the present proof.
+  - title: "How to guard orthogonal polygons: diagonal graphs and vertex covers"
+    authors:
+      - "T. S. Michael"
+      - "Val Pinciu"
+    type: paper
+    id: "doi:10.1007/s00454-015-9756-0"
+    location: "Discrete & Computational Geometry 55(2), 2016, 410-422"
+    relationship: background
+    note: >-
+      Proves the bound for h ≤ 2 and describes the conjecture as verified only for these values.
+      For every h it proves floor((17n-8)/52), the best earlier bound in terms of n alone that we
+      know of.
+  - title: "The art gallery theorem: its variations, applications and algorithmic aspects"
+    authors:
+      - "Alok Aggarwal"
+    type: other
+    location: "Ph.D. thesis, The Johns Hopkins University, 1984"
+    relationship: background
+    note: >-
+      Credited in the literature with the first proof for h = 1, and usually also for h = 2. We have
+      not been able to consult the thesis and rely on O'Rourke, Shermer, Żyliński, and Michael and
+      Pinciu.
+  - title: "Traditional galleries require fewer watchmen"
+    authors:
+      - "J. Kahn"
+      - "M. Klawe"
+      - "D. Kleitman"
+    type: paper
+    id: "doi:10.1137/0604020"
+    location: "SIAM Journal on Algebraic and Discrete Methods 4(2), 1983, 194-206"
+    relationship: background
+    note: >-
+      The case h = 0. The cutting into convex quadrilaterals and the choice of the rarest of four
+      colors go back to this paper.
+  - title: "A graph-coloring result and its consequences for polygon-guarding problems"
+    authors:
+      - "Frank Hoffmann"
+      - "Klaus Kriegel"
+    type: paper
+    id: "doi:10.1137/S0895480194265611"
+    location: "SIAM Journal on Discrete Mathematics 9(2), 1996, 210-224"
+    relationship: background
+    note: "Proves floor(n/3) vertex guards for every h. Corners that carry several colors occur there."
+  - title: "The art gallery theorem for rectilinear polygons with holes"
+    authors:
+      - "Frank Hoffmann"
+    type: other
+    id: "https://refubium.fu-berlin.de/handle/fub188/18111"
+    location: "Report B 94-22, Freie Universität Berlin, 1994"
+    relationship: background
+    note: >-
+      Shows that floor(n/4) guards suffice for every h if they may stand anywhere, and gives
+      polygons with n = 7h, h even, that need floor((n+h)/4) vertex guards.
+  - title: "Guarding orthogonal art galleries with holes"
+    authors:
+      - "Y. Jo"
+      - "H. Kaul"
+    type: other
+    id: "https://www.math.iit.edu/~kaul/papers.html"
+    location: "Announced in 2009; slides at https://www.math.iit.edu/~kaul/talks/LongArtGalleryTalk.pdf"
+    relationship: background
+    note: >-
+      Announces the weaker bound floor((n+5h/3)/4) for every h. To our knowledge no proof has been
+      published.
+
+related_formalizations:
+  - id: "https://github.com/mo271/FormalBook"
+    relationship: independent
+    note: >-
+      Chapter 40 (FormalBook/Chapter_40.lean, seen at commit
+      4e276c1f93ff74fa6e35b9da2295be12c5ecd9c8) proves the bound floor(n/3) for polygons without
+      holes and with edges in arbitrary directions (Chvátal, Fisk), from a given triangulation or
+      from explicit hypotheses on convex corners and on the separation of a polygon by a diagonal.
+      A different theorem; nothing of it is used here.
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-11-01-000004&version=1"
+    relationship: independent
+    note: >-
+      Robert D. Barish, on the computational complexity of the art gallery problem for orthogonal
+      polygons without holes (∃ℝ-completeness). A different question; nothing of it is used here.
+      Two related entries by the same author are PALOMAR-2026-10-27-000025 (polygons in general)
+      and PALOMAR-2026-11-09-000004 (guards on the boundary).
+
+status:
+  scope: >-
+    Proved in full: the upper bound floor((n+h)/4) for vertex guards, for every h and without a
+    general position assumption, for closed regions bounded by h + 1 pairwise disjoint simple
+    orthogonal polygons. Not formalized: the lower bound (polygons that need this many guards),
+    which is in Section 11 of the paper. Not covered: holes that touch each other or the outer
+    boundary. The folder Audit derives the same theorem from two other sets of definitions, which
+    are not part of the compared statement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: shermer_conjecture_orthogonal
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI agents with access to the Lean compiler, Mathlib and a shell wrote the Lean files in
+        December 2026, from a written proof and under the author's direction. The same system later
+        moved the files to Lean's module system and wrote Challenge.lean, Solution.lean and a draft
+        of this file.
+      cost:
+        wall_time: "Lean files: about three and a half hours (23 December 2026)"
+        spend_usd: "subscription-based"
+        hardware: "one laptop"
+    - method: agent
+      models: ["Claude Opus 5.6", "Claude Opus 5.5", "Claude Fable 5.2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Used in the search for the mathematical proof, for exact computer tests of its lemmas and for
+        checking the written proof. The formal proof does not depend on these tests.
+      cost:
+        spend_usd: "subscription-based"
+        hardware: "one laptop"
+  notes: >-
+    The author started and directed the work and takes responsibility for it. Claude, a language
+    model by Anthropic, was used throughout: in the search for the proof, for the programs and the
+    formal proof, and in writing the text of the paper. The proof uses no native_decide and no
+    axioms beyond the three standard ones.
+
+fidelity:
+  divergences: >-
+    (1) P is not assumed to be connected. If P is connected, h is the number of holes, as in the
+    paper; if not, h is the number of boundary polygons minus one, and the statement is a further
+    true claim. (2) Corners with an angle of 180 degrees are not allowed in the definition of a
+    polygon. This loses nothing, because leaving them out only lowers n. (3) The outer boundary is
+    not named, and inside and outside are not defined: P is a set, and the polygons are its
+    boundary. Audit/OwnTheoremB.lean proves that every region built as "outer polygon without the
+    insides of its holes" satisfies the hypotheses. (4) The formal proof differs in places from the
+    written proof. Section 12 of the paper lists the differences: in particular, Sections 6 to 8 of
+    the paper have not been checked by Lean as they are written, and for Section 9 the formal proof
+    confirms the statement and the plan, not each sentence.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 (a separate session that had not written the files)"
+  notes: >-
+    No human expert has reviewed the formal proof, its statement or the paper. A separate AI session
+    compared the statement with the words, rebuilt the files, replayed them with leanchecker, and
+    derived the theorem from two sets of definitions of its own (AUDIT.md and the folder Audit).
+    That audit was made before the files were moved to Lean's module system; the move changed only
+    module headers, imports, visibility and three comments, and all checks were repeated after it.
+
+alignment:
+  namespace: "Rooms"
+  statements:
+    - source: "Paper, Theorem 1.2 (Conjecture 1.1; O'Rourke 1987, Conjecture 5.4)"
+      lean: "shermer_conjecture_orthogonal"
+      module: "Solution"
+      status: "proved"
+      note: "The compared theorem. More general than the source in that P need not be connected."
+    - source: "Paper, Theorem 4.1"
+      lean: "RightAngle.theorem3"
+      module: "RightAngle.RingRegion"
+      status: "proved"
+      note: >-
+        The combinatorial half: a complex of quadrilaterals of the class used in the paper has a
+        coloring with at most h breaks. Not among the compared theorems.
+    - source: "Paper, Theorem 1.2, with Euclidean distances and discs instead of Mathlib's topology"
+      lean: "OwnA.statement_true"
+      module: "Audit.OwnTheoremA"
+      status: "proved"
+      note: "Restatement made for the audit. Not among the compared theorems."
+
+acknowledgements: >-
+  Lean 4 and Mathlib. The question came up while the author was making the puzzle game No Dark
+  Corners (https://nodarkcorners.app).

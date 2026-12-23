@@ -1,7 +1,11 @@
-import Rooms.ModelStep
-import Rooms.Turning
+module
+
+public import Rooms.ModelStep
+public import Rooms.Turning
 
 /-! # The numbers of Lemma 2 for the complex of a cutting -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset
 

@@ -1,5 +1,7 @@
-import RightAngle.Plane
-import RightAngle.Net
+module
+
+public import RightAngle.Plane
+public import RightAngle.Net
 
 /-! # The net of a complex; blocks do not cross
 
@@ -7,6 +9,8 @@ The pieces are the regions and the single straight quads (`region q = {q}` for a
 `lk` are the links at which one of the two quads is straight. `Look K s A`: looking out of the side
 `s` one sees the tree `A` with the quads `K`. `noCross`: in the plane the net has no crossing at
 the pieces which are trees. -/
+
+@[expose] public section
 
 open Finset Classical
 

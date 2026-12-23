@@ -1,6 +1,8 @@
-import Audit.OwnPolygon
-import Audit.OwnTheoremB
-import Audit.Tests
+module
+
+public import Audit.OwnPolygon
+public import Audit.OwnTheoremB
+public import Audit.Tests
 
 /-! # The other direction, and a check of my own words
 
@@ -8,6 +10,8 @@ import Audit.Tests
    polygons are exactly the textbook's simple orthogonal polygons without corners of 180 degrees).
 2. For a rectangle my `Inside` is the open rectangle; the gallery "5 x 4 without 1..2 x 1..3" exists in version B
    and its floor is the set `RP` of Tests.lean.  So version B is not empty talk. -/
+
+@[expose] public section
 
 namespace SameClass
 open Set Own

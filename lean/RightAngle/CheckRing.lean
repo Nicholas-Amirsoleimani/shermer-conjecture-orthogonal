@@ -1,4 +1,6 @@
-import RightAngle.RingRegion
+module
+
+public import RightAngle.RingRegion
 
 /-! # Test of the words of Complex.lean: a pinwheel (not used in the proof)
 
@@ -6,6 +8,8 @@ A ring of four quads, each passed straight by the ring and with a leaf quad at i
 8 quads, 8 links, `h = 1`, two boundary parts. It is connected, in the class C, of kind (R), in the
 plane; so Theorem 3 gives a colouring with at most one break. The ring quads are 0, 1, 2, 3
 (counterclockwise round the hole), the leaf at quad `j` is `j + 4`. -/
+
+@[expose] public section
 
 namespace RightAngle.CheckRing
 

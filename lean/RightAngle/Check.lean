@@ -1,10 +1,14 @@
-import RightAngle.Main
+module
+
+public import RightAngle.Main
 
 /-! # Checks of the definitions
 
 Nothing here is used in the proof. These facts show that the words of `Defs.lean` mean what they
 should: the number `s(p, q)` exists and is unique, a tree of `q` quads with `x` four-ways has
 `q + 2 + x` exits, and `Good` is a real condition (a rainbow colouring that is not good). -/
+
+@[expose] public section
 
 namespace RightAngle
 namespace Side

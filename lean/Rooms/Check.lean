@@ -1,8 +1,12 @@
-import Rooms.Final
+module
+
+public import Rooms.Final
 
 /-! # Tests of the definitions
 
 A rectangle is a region with `n = 4`, `h = 0`; a square ring is a region with `n = 8`, `h = 1`. -/
+
+@[expose] public section
 
 open Finset
 

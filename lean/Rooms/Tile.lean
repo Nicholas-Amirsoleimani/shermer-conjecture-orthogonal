@@ -1,4 +1,6 @@
-import Rooms.Cutting
+module
+
+public import Rooms.Cutting
 
 /-!
 # The quads of a cutting tile the room
@@ -7,6 +9,8 @@ import Rooms.Cutting
 Added over the four sides of a good quad this is 1 inside and 0 outside (`quad_cr`); so by
 `Cut.sum` the count for the first permutation is the number of quads that contain `x`.
 -/
+
+@[expose] public section
 
 namespace Rooms
 

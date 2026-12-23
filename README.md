@@ -22,7 +22,7 @@ If you would rather play than read, there is a free room every day at [nodarkcor
 
 ## The formal proof
 
-`lean/ArtGallery.lean` proves `orthogonal_art_gallery_with_holes` without `sorry` and with no axioms other than Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`). To judge whether it says the right thing, you only need to read [`lean/Rooms/Statement.lean`](lean/Rooms/Statement.lean), about 70 lines.
+`lean/ArtGallery.lean` proves `orthogonal_art_gallery_with_holes` without `sorry` and with no axioms other than Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`). To judge whether it says the right thing, you only need to read [`lean/Challenge.lean`](lean/Challenge.lean), about 80 lines: the definitions and the theorem, with nothing but Mathlib behind them. `lean/Solution.lean` proves exactly this statement, and Lean's `lake comparator` checks that the two agree. [`lean/formalization.yaml`](lean/formalization.yaml) describes the sources, how the proof was made and what has not been checked.
 
 The formal proof follows a route that differs in places from the paper. Lean therefore verifies the theorem, not every sentence of the paper. Section 12 of the paper lists the differences.
 

@@ -5,8 +5,9 @@
 The Lean theorem says what the words say. It is a little more general than the words (the region need not be connected).
 The remarks at the end are about wording; none weakens the theorem. No axiom, trick or changed meaning was found.
 
-What was audited: `lean/whole` as it stood on 23 December 2026, 03:50 to 04:13. SHA-256 of `Rooms/Statement.lean` begins
-`ec98a333fefd997b`, of `ArtGallery.lean` `27870ec1c98abafd`.
+What was audited: `lean/whole` as it stood on 23 December 2026, 03:50 to 04:13. SHA-256 of `Rooms/Statement.lean` began
+`ec98a333fefd997b`, of `ArtGallery.lean` `27870ec1c98abafd`. The files were moved to Lean's module system afterwards; section 6 says
+what changed and what was checked again.
 Not audited: whether the proof idea is good, the names in the comments (Shermer), and Mathlib itself.
 
 ## 1. The definitions, one by one
@@ -95,6 +96,28 @@ polygon with the same corners (`rooms_to_own`).
 4. The guard set may be smaller than the bound; that is what "at most" says.
 5. The package was still being worked on: `RightAngle/CheckRing.lean` (a test, imported by nothing) appeared at 04:06, after my
    rebuild. It is not part of the theorem. I looked at it only for the words of section 2 and found nothing.
+
+## 6. After the audit: Lean's module system (23 December 2026, later the same day)
+
+The audited files did not use Lean's module system. All 72 were moved to it, and the statement was put into a file of its own.
+
+What changed in the 72 files: the line `module` on top, `public import` in place of `import`, and `@[expose] public section` after the
+first comment. In `RightAngle/Signed.lean` and `RightAngle/Complex.lean` three references in comments were corrected. Nothing else. New files:
+`Challenge.lean` (the definitions of `Rooms/Statement.lean` and the theorem, without proof), `Solution.lean` (the same theorem, proved from
+`ArtGallery.lean`), `comparator.json`, `formalization.yaml`. SHA-256 of `Rooms/Statement.lean` now begins `0169d8a1d3aa1741`, of
+`ArtGallery.lean` `8a77890e27968bad`, of `Challenge.lean` `b489a49ded51c9b3`.
+
+Checked again after the change:
+
+- A program compared the old and the new files as text: 0 differences besides those named above.
+- Old and new sources were built side by side, and all 2,720 declarations of the package were compared inside Lean (names, types, bodies of
+  definitions, leaving out the helper proofs that Lean numbers by itself). The same names occur. All types and definitions written in the
+  files agree. Lean itself adds four small case functions in the new build, and four of its case splitters look different.
+- A build from the sources without error, and `leanchecker` on all 73 modules that contain proofs: exit code 0.
+- Axioms of `shermer_conjecture_orthogonal`: `propext`, `Classical.choice`, `Quot.sound`.
+- `lake comparator` accepts `Solution.lean` against `Challenge.lean`.
+
+These checks were made by Claude (Anthropic) as well.
 
 ## Files
 

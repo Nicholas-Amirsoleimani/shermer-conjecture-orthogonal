@@ -1,10 +1,14 @@
-import RightAngle.Region
-import RightAngle.Plane
+module
+
+public import RightAngle.Region
+public import RightAngle.Plane
 
 /-! # Theorem 3 from Propositions 7 and 8
 
 `prop7`: a tree region (or a single straight quad) has a colouring without breaks and without bad
 blocks. `Prop8 S`: the statement for the regions with a cycle. `theorem3_of_prop8`. -/
+
+@[expose] public section
 
 namespace RightAngle
 

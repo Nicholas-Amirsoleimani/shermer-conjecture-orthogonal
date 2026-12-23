@@ -1,12 +1,16 @@
-import Rooms.Perturb
-import Rooms.Guards
-import Mathlib.Topology.Baire.Lemmas
-import Mathlib.Topology.Baire.CompleteMetrizable
-import Mathlib.Analysis.Convex.Topology
+module
+
+public import Rooms.Perturb
+public import Rooms.Guards
+public import Mathlib.Topology.Baire.Lemmas
+public import Mathlib.Topology.Baire.CompleteMetrizable
+public import Mathlib.Analysis.Convex.Topology
 
 /-! # The limit (section 9 of the text)
 
 Guards for the moved rooms, for a sequence `ε → 0`, are guards for the room itself. -/
+
+@[expose] public section
 
 open Finset Filter Topology RightAngle
 

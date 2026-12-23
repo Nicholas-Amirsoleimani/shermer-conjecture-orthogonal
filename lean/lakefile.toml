@@ -1,8 +1,6 @@
 name = "artgallery"
 version = "0.1.0"
-defaultTargets = ["ArtGallery", "Audit"]
-# without this the warning about Mathlib's modules is copied along every import path
-allowNonModules = true
+defaultTargets = ["RightAngle", "Rooms", "ArtGallery", "Challenge", "Solution", "Audit"]
 
 [leanOptions]
 autoImplicit = false
@@ -25,6 +23,12 @@ globs = ["Rooms.+"]
 
 [[lean_lib]]
 name = "ArtGallery"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
 
 [[lean_lib]]
 name = "Audit"

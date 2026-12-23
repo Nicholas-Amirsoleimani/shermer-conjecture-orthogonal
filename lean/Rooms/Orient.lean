@@ -1,6 +1,10 @@
-import Rooms.Net
+module
+
+public import Rooms.Net
 
 /-! # Every polygon in the direction that has the region on its left -/
+
+@[expose] public section
 
 open Finset RightAngle
 

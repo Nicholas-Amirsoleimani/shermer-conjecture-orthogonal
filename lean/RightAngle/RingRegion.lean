@@ -1,7 +1,11 @@
-import RightAngle.RingDone
-import RightAngle.Whole
+module
+
+public import RightAngle.RingDone
+public import RightAngle.Whole
 
 /-! # A region of kind (R) is a ring region; Proposition R; Theorem 3 -/
+
+@[expose] public section
 
 open Finset Classical
 

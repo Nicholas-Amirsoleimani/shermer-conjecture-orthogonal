@@ -1,9 +1,13 @@
-import RightAngle.Extend
+module
+
+public import RightAngle.Extend
 
 /-! # The last case (section 6.6) and the theorem for the tracks
 
 `W - U = R`: every track of `R` has exactly one open end; the blocks which meet these ends divide
 `R` into an odd number of sets of even size. -/
+
+@[expose] public section
 
 open Finset Classical
 

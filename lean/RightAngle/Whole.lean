@@ -1,9 +1,13 @@
-import RightAngle.Three
+module
+
+public import RightAngle.Three
 
 /-! # From a painting of the pieces to a colouring of the complex; Theorem 3
 
 Every soft link has a master and a slave side; the slave side lies on a straight quad and takes the
 colours of the master side. The walls of a straight quad are then painted by Lemma 3 (`strip`). -/
+
+@[expose] public section
 
 namespace RightAngle
 theorem ip_neg_both : ∀ x y : SP, ip x (neg y) = ip (neg x) y := by decide +kernel

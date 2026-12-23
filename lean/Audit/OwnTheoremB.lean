@@ -1,4 +1,6 @@
-import Audit.OwnPolygon
+module
+
+public import Audit.OwnPolygon
 
 /-! # The theorem in my own words, version B: an outer polygon with holes, inside and outside spelled out
 
@@ -8,6 +10,8 @@ The gallery: the outer polygon with its inside, without the insides of the holes
 polygon; the holes do not meet and none lies inside another.
 Nothing is assumed about boundary, closure or interior: that the package's `IsRegion` holds is PROVED here, for every
 such gallery (`region_isRegion`), so its hypotheses leave out no polygon with holes. -/
+
+@[expose] public section
 
 namespace OwnB
 open Set Filter Topology Own

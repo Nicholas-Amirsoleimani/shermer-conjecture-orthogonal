@@ -1,4 +1,6 @@
-import Audit.OwnPolygon
+module
+
+public import Audit.OwnPolygon
 
 /-! # Tests of the package's definitions
 
@@ -7,6 +9,8 @@ import Audit.OwnPolygon
    looking at the proofs in Rooms/Check.lean; only the statement of that file was read);
 3. the union of the edges alone never satisfies it, for any polygons;
 4. in 2 no single corner sees everything (while the theorem gives two guards). -/
+
+@[expose] public section
 
 namespace Tests
 open Set Rooms

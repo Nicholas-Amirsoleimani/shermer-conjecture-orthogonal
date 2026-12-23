@@ -1,6 +1,10 @@
-import RightAngle.Reroot
+module
+
+public import RightAngle.Reroot
 
 /-! # From colours of tracks to colours of corners (section 2), and the case without four-way -/
+
+@[expose] public section
 
 open Finset Classical
 

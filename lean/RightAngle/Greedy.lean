@@ -1,9 +1,13 @@
-import RightAngle.Colour
+module
+
+public import RightAngle.Colour
 
 /-! # Colouring the tracks one after another (section 3, Lemma 1)
 
 `Occ` is a finite set `E` of entries (exits); every entry lies on a track `tr e` and in a block
 `blk e`. -/
+
+@[expose] public section
 
 open Finset Classical
 

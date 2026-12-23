@@ -1,11 +1,15 @@
-import Rooms.ModelBal
-import Rooms.Components
-import Rooms.Turn
+module
+
+public import Rooms.ModelBal
+public import Rooms.Components
+public import Rooms.Turn
 
 /-! # From Theorem 3 to guards for a room in general position
 
 A corner is named by an element of `W ⊕ W`: `inl E` = the black end of `E`, `inr E` = the white
 end. -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset
 

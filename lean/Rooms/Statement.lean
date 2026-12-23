@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Convex.Segment
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.Order.Compact
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The theorem
@@ -13,6 +15,8 @@ at corners see all of `P`.*
 Only this file is needed to read the final theorem (`MainStatement`).  No word about inside and
 outside of a polygon is needed: the region is given as a set, and the polygons are its boundary.
 -/
+
+@[expose] public section
 
 namespace Rooms
 

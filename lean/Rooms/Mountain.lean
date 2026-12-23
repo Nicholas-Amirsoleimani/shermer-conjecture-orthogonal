@@ -1,5 +1,7 @@
-import Rooms.Cutting
-import Mathlib.Data.List.Chain
+module
+
+public import Rooms.Cutting
+public import Mathlib.Data.List.Chain
 
 /-!
 # Mountains: what happens under one ceiling
@@ -8,6 +10,8 @@ import Mathlib.Data.List.Chain
 this chain (without the two ends that go up) are lower than `m`; by recursion on the highest floor.
 `ceil`: a ceiling over such a chain; the part below it is cut into good quads.
 -/
+
+@[expose] public section
 
 namespace Rooms
 namespace Pos

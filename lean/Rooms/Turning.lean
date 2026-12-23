@@ -1,6 +1,10 @@
-import Rooms.Ring
+module
+
+public import Rooms.Ring
 
 /-! # A ring in the plane passes at least four quads straight; every region is of kind (T) or (R) -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset Classical
 

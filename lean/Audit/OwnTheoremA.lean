@@ -1,4 +1,6 @@
-import Audit.OwnPolygon
+module
+
+public import Audit.OwnPolygon
 
 /-! # The theorem in my own words, version A
 
@@ -10,6 +12,8 @@ Everything is written out with the Euclidean distance (discs), with no use of Ma
 numbers: bounded, inner point, closure, boundary point, connected.  The floor is the floor of a real number, seeing is
 written with a parameter `t`.  One polygon is singled out as `outer`, the others are the holes. Corners of 180 degrees
 are allowed. Only the PROOF uses the package. -/
+
+@[expose] public section
 
 namespace OwnA
 

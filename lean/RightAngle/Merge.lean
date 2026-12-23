@@ -1,4 +1,6 @@
-import RightAngle.NoFour
+module
+
+public import RightAngle.NoFour
 
 /-! # The merging lemma (section 4, Lemma 4) and rooted systems
 
@@ -6,6 +8,8 @@ import RightAngle.NoFour
 least 2. Every node has the total 3 (neighbours + entries), but the roots (set `R`) have the
 total 1. With `R = ∅` this is the situation of Lemma 5, with `R` = roots of the arms the one of 6.5.
 A solution uses only the colours `a, b` on the roots, `a` an even number of times. -/
+
+@[expose] public section
 
 open Finset Classical
 

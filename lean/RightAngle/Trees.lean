@@ -1,6 +1,10 @@
-import RightAngle.Pieces
+module
+
+public import RightAngle.Pieces
 
 /-! # A piece with one link less than quads is a tree that can be seen (`Shows`) -/
+
+@[expose] public section
 
 open Finset Classical
 

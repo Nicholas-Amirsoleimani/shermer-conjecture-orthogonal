@@ -1,9 +1,13 @@
-import RightAngle.RingK4
+module
+
+public import RightAngle.RingK4
 
 /-! # The three sealed sets are disjoint; their colourings together, extended to all tracks
 
 `mixed`: some level can be coloured, or there is a colouring at level 0 in which the ring tracks
 through `a 0`, `a 1`, `a 2` have the three different axes. -/
+
+@[expose] public section
 
 open Finset Classical
 

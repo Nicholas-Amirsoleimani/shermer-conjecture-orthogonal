@@ -1,11 +1,15 @@
-import RightAngle.RingFail
-import RightAngle.Three
+module
+
+public import RightAngle.RingFail
+public import RightAngle.Three
 
 /-! # The linking block; the three sets are sealed
 
 `Fl.link`: in a smallest set that cannot be coloured some even block has an exit in the arm part and
 one in the rest. `sealed`: if all three levels fail, no `X i` contains another `a j`, and all counts
 are equalities. -/
+
+@[expose] public section
 
 open Finset Classical
 

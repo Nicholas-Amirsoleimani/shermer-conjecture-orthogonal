@@ -1,6 +1,10 @@
-import RightAngle.Count
+module
+
+public import RightAngle.Count
 
 /-! # From coloured tracks to good blocks; the case without four-way (section 3) -/
+
+@[expose] public section
 
 open Finset Classical
 

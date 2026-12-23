@@ -1,7 +1,11 @@
-import RightAngle.Spine
-import RightAngle.Arms
+module
+
+public import RightAngle.Spine
+public import RightAngle.Arms
 
 /-! # The exceptional case: sections 6.3 and 6.4 -/
+
+@[expose] public section
 
 open Finset Classical
 

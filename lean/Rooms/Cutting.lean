@@ -1,7 +1,9 @@
-import Rooms.Statement
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Rooms.Statement
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Cuttings as lists of swaps
@@ -13,6 +15,8 @@ white end `w (σ E)`, where `σ` is a permutation of `W`.  `σ E = E` means: the
 To take off the quad `b E, w (σ E), b R, w (σ R)` is to replace `σ` by `σ * swap E R`: the edges
 `b E → w (σ E)` and `b R → w (σ R)` are replaced by `b E → w (σ R)` and `b R → w (σ E)`.
 -/
+
+@[expose] public section
 
 namespace Rooms
 

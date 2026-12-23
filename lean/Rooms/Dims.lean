@@ -1,7 +1,9 @@
-import Rooms.Balance
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import Rooms.Balance
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-! # Counting dimensions over Z/2
 
@@ -9,6 +11,8 @@ The first half (flows, `Bd`, `La`, `compare_dim`) is taken over from `RightAngle
 folder rightangle (23 December 2026), cut into lemmas. New here:
 * `parts_le`: a connected complex has at most `links - quads + 2` boundary parts;
 * `potential`: if there are as many as that, every flow is the change of a function on the parts. -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset Classical
 

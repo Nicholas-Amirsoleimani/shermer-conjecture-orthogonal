@@ -1,10 +1,14 @@
-import RightAngle.Six
+module
+
+public import RightAngle.Six
 
 /-! # Theorem 1: a tree of quads with at most one four-way
 
 For every track `s` the tree is cut open at one end of `s` (`exists_root`, `exists_end`); this gives
 the `Spine` of `s` (Cut) and its sign rule (Six). `Sys.main` then gives the colours of the
 tracks. -/
+
+@[expose] public section
 
 open Finset Classical
 

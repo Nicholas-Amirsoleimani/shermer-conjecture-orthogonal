@@ -1,10 +1,14 @@
-import RightAngle.Stuck
+module
+
+public import RightAngle.Stuck
 
 /-! # What is needed to know about one track `s`, and the claim of section 6.1
 
 `Spine S blk s`: the tracks which cross `s` have places `pos` along `s`; an exit which is not an
 end of `s` lies at the place `dep` on one side of `s` (`side`: true = north). `key` is the order
 of these exits on the boundary: north by increasing, then south by decreasing place. -/
+
+@[expose] public section
 
 open Finset Classical
 

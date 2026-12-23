@@ -1,7 +1,11 @@
-import RightAngle.Merge
+module
+
+public import RightAngle.Merge
 
 /-! # Rooted systems: a double solves everything, and what one merge can give
 (section 4, proof of Lemma 5, (i) and (ii); section 6.5, (i) and (ii)) -/
+
+@[expose] public section
 
 open Finset Classical
 

@@ -1,4 +1,6 @@
-import RightAngle.Net
+module
+
+public import RightAngle.Net
 
 /-! # The induction of section 4
 
@@ -6,6 +8,8 @@ import RightAngle.Net
 the signed pairs `g` at its sides. If every piece can be coloured with breaks + bad blocks at most
 `h K` (Propositions 7 and 8), every connected net without crossing has a painting of cost at most
 `h` (`Paint.main`). -/
+
+@[expose] public section
 
 open Finset Classical
 

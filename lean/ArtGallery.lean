@@ -1,5 +1,7 @@
-import Rooms.Final
-import RightAngle.RingRegion
+module
+
+public import Rooms.Final
+public import RightAngle.RingRegion
 
 /-!
 # The theorem
@@ -10,6 +12,8 @@ horizontal and vertical edges and `n` corners altogether can be guarded from at 
 
 All words of the statement are defined in `Rooms/Statement.lean`.
 -/
+
+@[expose] public section
 
 /-- **The art gallery theorem for orthogonal polygons with holes** (conjecture of Shermer). -/
 theorem orthogonal_art_gallery_with_holes : Rooms.MainStatement :=

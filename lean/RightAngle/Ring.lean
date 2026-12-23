@@ -1,5 +1,7 @@
-import RightAngle.Tracks
-import RightAngle.NoFour
+module
+
+public import RightAngle.Tracks
+public import RightAngle.NoFour
 
 /-! # A region with one cycle: the data and the two counts
 
@@ -7,6 +9,8 @@ import RightAngle.NoFour
 is a tree. `a i` = the side by which the cycle leaves that quad, `(a i).nx` = its third side, the
 fourth side is closed. `arm i` = the sides of the tracks that hang at the third side.
 (`Ring.zb`) counts closed sides, (`Ring.gl`) is the master inequality. -/
+
+@[expose] public section
 
 namespace RightAngle
 theorem quadZ : ∀ x0 x1 w0 w1 c0 c1 c2 c3 b : Bool, (x0 → w0) → (x1 → w1) →

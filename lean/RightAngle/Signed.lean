@@ -1,12 +1,16 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import RightAngle.Defs
+module
 
-/-! # Signed pairs (paper2, section 4)
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import RightAngle.Defs
+
+/-! # Signed pairs
 
 The pair of colours {x, y} has the axis x + y and the sign x1 y2 + x2 y1 (0 for the pair {0, a} of
 the axis a, 1 for its complement). A signed pair is an axis with a sign in Z/2. The colours may be
 permuted by x -> x + b (`flip b`) and by a linear map of order 3 (`rot`). -/
+
+@[expose] public section
 
 namespace RightAngle
 

@@ -1,4 +1,6 @@
-import Rooms.Mountain
+module
+
+public import Rooms.Mountain
 
 /-!
 # The sweep: every room in general position has a cutting (Theorem 1 of the text)
@@ -7,6 +9,8 @@ import Rooms.Mountain
 `σ`; the horizontal edge `b E → w (σ E)` has the height `c.YB E`.  A floor is directed to the
 right, a ceiling to the left.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

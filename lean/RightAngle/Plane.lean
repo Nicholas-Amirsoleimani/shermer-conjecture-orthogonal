@@ -1,7 +1,9 @@
-import RightAngle.Complex
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import RightAngle.Complex
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-! # The plane: every flow has a potential
 
@@ -11,6 +13,8 @@ complex that is connected and `Planar`, a flow is the change of a function `phi`
 boundary: `phi` belongs to the first end of a side, it is constant on every part of the boundary, and
 `f s = phi s + phi s.nx`. This is what the curve theorem of Jordan is used for. The proof only
 compares dimensions. -/
+
+@[expose] public section
 
 open Finset Classical
 

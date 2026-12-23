@@ -1,8 +1,12 @@
-import RightAngle.Greedy
+module
+
+public import RightAngle.Greedy
 
 /-! # Counting crossings and ends (section 3, Lemmas 2 and 3)
 
 `Sys` is what the counting needs to know about the tracks of a tree of quads. -/
+
+@[expose] public section
 
 open Finset Classical
 

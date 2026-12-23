@@ -1,10 +1,14 @@
-import RightAngle.RingMix
+module
+
+public import RightAngle.RingMix
 
 /-! # Corner colours, signs, and the one break at a T-quad
 
 `pot`: on a tree of links the axes give corner colours. `ends_neg`: along a track the signed pair
 alternates, so the two ends have opposite pairs. `painter`: a colouring with at most one break, at
 the quad of `a j`. -/
+
+@[expose] public section
 
 namespace RightAngle
 

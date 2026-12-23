@@ -1,12 +1,16 @@
-import Rooms.Sweep
-import Mathlib.Order.CountableDenseLinearOrder
-import Mathlib.Topology.Algebra.Order.Field
+module
+
+public import Rooms.Sweep
+public import Mathlib.Order.CountableDenseLinearOrder
+public import Mathlib.Topology.Algebra.Order.Field
 
 /-! # Rooms not in general position
 
 `Raw c σ P`: a room as it is, with the count of the horizontal edges below a point.  Every edge is
 moved a little, the vertical ones by `ε * (height of the lower end)`, the horizontal ones by
 `ε * (abscissa of the left end)`.  For small `ε > 0` this is a `Layout` (`Raw.layout`). -/
+
+@[expose] public section
 
 open Finset Filter Topology
 

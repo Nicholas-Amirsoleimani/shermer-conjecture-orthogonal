@@ -1,5 +1,7 @@
-import RightAngle.Main
-import RightAngle.Check
+module
+
+public import RightAngle.Main
+public import RightAngle.Check
 
 /-! # Proposition 7 for a `QuadTree`
 
@@ -7,6 +9,8 @@ import RightAngle.Check
 have more closed sides and blocks may be odd (an odd block is always good). Trick: at a side that
 is closed but should not be, and at one exit of every odd block, an extra quad with two exits is
 put; its two exits are a block of their own (`graft`, `fix`). -/
+
+@[expose] public section
 
 open Finset Classical
 

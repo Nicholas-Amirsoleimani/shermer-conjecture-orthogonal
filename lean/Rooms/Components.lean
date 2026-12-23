@@ -1,9 +1,13 @@
-import Rooms.Turning
+module
+
+public import Rooms.Turning
 
 /-! # Theorem 3 for complexes with several components
 
 `exists_colouring`: from Theorem 3 (connected complexes) a colouring of any complex with balance and
 turning numbers whose number of breaks is smaller than the number of boundary parts. -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset Classical
 

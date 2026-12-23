@@ -1,9 +1,13 @@
-import RightAngle.RingLink
+module
+
+public import RightAngle.RingLink
 
 /-! # If all three levels fail, the three sets are sealed
 
 `Fl.sealed`: no `X i` contains another `a j`; nothing is lost; no closed side of `X i` has its other
 direction outside. -/
+
+@[expose] public section
 
 open Finset Classical
 

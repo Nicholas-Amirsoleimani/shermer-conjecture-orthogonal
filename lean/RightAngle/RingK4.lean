@@ -1,6 +1,10 @@
-import RightAngle.RingFour
+module
+
+public import RightAngle.RingFour
 
 /-! # The four-node lemma for a sealed set, and its colouring -/
+
+@[expose] public section
 
 open Finset Classical
 

@@ -1,5 +1,7 @@
-import Rooms.Sweep
-import Rooms.Model
+module
+
+public import Rooms.Sweep
+public import Rooms.Model
 
 /-! # Turning numbers
 
@@ -8,6 +10,8 @@ import Rooms.Model
 (`Layout.turning`).  Proof by a sweep from below: below the line the polygon consists of arcs
 `(σ E, ρ E)`; an arc that begins at the abscissa `a` and ends at `b` has turned by 2 if `a < b` and
 by -2 if `b < a`, and the arcs do not cross. -/
+
+@[expose] public section
 
 open Finset
 

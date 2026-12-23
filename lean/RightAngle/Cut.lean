@@ -1,5 +1,7 @@
-import RightAngle.Paint
-import RightAngle.Last
+module
+
+public import RightAngle.Paint
+public import RightAngle.Last
 
 /-! # A tree cut open at one end of the track `r`
 
@@ -7,6 +9,8 @@ import RightAngle.Last
 cross `r` are the names met on this way (`spine`), their place is the depth (`pos`). An exit of `A`
 which is not the end of `r` is left behind at the depth `dep`, on the side `a` (`sd = true`) or
 `c` (`sd = false`). -/
+
+@[expose] public section
 
 open Finset Classical
 

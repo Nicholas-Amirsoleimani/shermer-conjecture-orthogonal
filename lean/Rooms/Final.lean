@@ -1,8 +1,12 @@
-import Rooms.Orient
+module
+
+public import Rooms.Orient
 
 /-! # The theorem from Theorem 3
 
 `main`: `Theorem3Statement → MainStatement`. The walls of a region (`IsRegion`) form a `Net`. -/
+
+@[expose] public section
 
 open Finset RightAngle
 

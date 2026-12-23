@@ -1,9 +1,13 @@
-import RightAngle.Rooted
+module
+
+public import RightAngle.Rooted
 
 /-! # Merging inside the arms (section 6.5)
 
 A rooted system with at least one root has a solution, except when every arm is only its root,
 all blocks are even and their number is odd. -/
+
+@[expose] public section
 
 open Finset Classical
 

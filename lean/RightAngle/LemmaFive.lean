@@ -1,9 +1,13 @@
-import RightAngle.Rooted
+module
+
+public import RightAngle.Rooted
 
 /-! # Lemma 5 (section 4)
 
 A tree with blocks (no doubles, sizes at least 2, every node has the total 3) can be solved,
 except for K4 and for K4 after one merge; for blocks of even size only K4 remains. -/
+
+@[expose] public section
 
 open Finset Classical
 

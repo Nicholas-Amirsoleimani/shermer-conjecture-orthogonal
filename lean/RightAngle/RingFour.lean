@@ -1,9 +1,13 @@
-import RightAngle.RingSeal
+module
+
+public import RightAngle.RingSeal
 
 /-! # A sealed set has four tracks
 
 `sys4`: with the edge `c2 rr` replaced by one more pair, a sealed set satisfies the hypotheses of
 the four-node lemma. `four`: it can be coloured with `c1` and `c2` in one prescribed axis. -/
+
+@[expose] public section
 
 open Finset Classical
 

@@ -1,4 +1,6 @@
-import RightAngle.Signed
+module
+
+public import RightAngle.Signed
 
 /-! # Lemma 4 and the induction, for abstract pieces
 
@@ -6,6 +8,8 @@ A *net*: pieces `N` (the regions and every single straight quad), each with its 
 links sides in pairs (`lk p = p`: no link). A link costs `1 + <g_p, g_q>`. The piece that is taken
 out is one whose removal leaves the rest connected, so there is only one part `R`; for (beta) the
 part `R'` is `R` with one more link. -/
+
+@[expose] public section
 
 open Finset Classical
 

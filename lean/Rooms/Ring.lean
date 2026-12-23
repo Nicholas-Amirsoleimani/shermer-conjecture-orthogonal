@@ -1,4 +1,6 @@
-import Rooms.Restrict
+module
+
+public import Rooms.Restrict
 
 /-! # Regions with a cycle (Proposition 2, second half)
 
@@ -6,6 +8,8 @@ A region with as many links as quads contains a ring `Z` (every quad of `Z` has 
 In the plane a function `F` on the sides changes exactly when one passes a link of the ring: `F`
 tells on which side of the ring a side lies. The turning number of the polygons on the side of an
 outer polygon then forces that at least four quads are passed straight. -/
+
+@[expose] public section
 
 open RightAngle RightAngle.QuadComplex Finset Classical
 

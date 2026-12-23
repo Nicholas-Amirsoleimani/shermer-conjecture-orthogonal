@@ -1,6 +1,10 @@
-import RightAngle.RingPaint
+module
+
+public import RightAngle.RingPaint
 
 /-! # Proposition R for a ring region: at most one break, no bad block -/
+
+@[expose] public section
 
 namespace RightAngle
 

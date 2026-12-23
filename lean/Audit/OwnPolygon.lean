@@ -1,4 +1,6 @@
-import ArtGallery
+module
+
+public import ArtGallery
 
 /-! # My own words for a polygon
 
@@ -6,6 +8,8 @@ Written from the textbook definition, without the package's `Polygon`:
 `n ≥ 3` different points `v 0, .., v (n-1)`; edge `i` joins `v i` to the next point (cyclically);
 edges that follow each other meet only in their common corner; other edges do not meet.
 Orthogonal: every edge is horizontal or vertical.  A corner of 180 degrees is ALLOWED here. -/
+
+@[expose] public section
 
 namespace Own
 open Set

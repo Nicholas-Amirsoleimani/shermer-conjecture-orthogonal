@@ -1,11 +1,15 @@
-import RightAngle.Ring
-import RightAngle.Stuck
+module
+
+public import RightAngle.Ring
+public import RightAngle.Stuck
 
 /-! # Sets of tracks that cannot be coloured
 
 Level `i`; `c1, c2` = the two halves of the ring track cut at `a i`, `rr` = the track of the third
 side. `AdjP`: crossings, and `c1 c2`, `c2 rr`. `Fl i X`: the tracks of `X` are a smallest set that
 cannot be coloured. -/
+
+@[expose] public section
 
 open Finset Classical
 

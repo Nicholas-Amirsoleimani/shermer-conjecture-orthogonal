@@ -1,10 +1,14 @@
-import Rooms.Limit
+module
+
+public import Rooms.Limit
 
 /-! # From the walls of a region to an oriented room
 
 `Net c σ P`: the walls and the horizontal edges of the polygons (each polygon directed in one of
 the two ways) and the region `P` they bound.  `Net.sign`: the polygons whose direction has `P` on
 the left, and the count of the horizontal edges below a point. -/
+
+@[expose] public section
 
 open Finset Filter Topology
 

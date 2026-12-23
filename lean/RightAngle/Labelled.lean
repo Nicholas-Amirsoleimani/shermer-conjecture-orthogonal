@@ -1,9 +1,13 @@
-import RightAngle.NoFour
+module
+
+public import RightAngle.NoFour
 
 /-! # Trees of quads with names for the tracks (section 2)
 
 `quad y a b c`: `y` is the name of the track which crosses the way of entry in this quad.
 The track through the cut has the name `r`. So every track has exactly one name. -/
+
+@[expose] public section
 
 open Finset Classical
 

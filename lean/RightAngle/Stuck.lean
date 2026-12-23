@@ -1,6 +1,10 @@
-import RightAngle.LemmaFive
+module
+
+public import RightAngle.LemmaFive
 
 /-! # What a stuck set looks like (section 5) -/
+
+@[expose] public section
 
 open Finset Classical
 
