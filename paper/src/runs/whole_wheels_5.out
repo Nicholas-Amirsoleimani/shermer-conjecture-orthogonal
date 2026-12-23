@@ -1,0 +1,24 @@
+whole.py wheels seed 5 rooms 10000 largest n 200 largest h 49 no assertion failed
+   block alpha 49514
+   block beta 9261
+   complexes 68775
+   corridor K to K 32624
+   region R 3225
+   region R, turns 0 2890
+   region R, turns 1 88
+   region R, turns 2 217
+   region R, turns 3 26
+   region R, turns 4 4
+   region T, four-way 1422
+   region T, no four-way 60942
+   ring of straight quads 3186
+   rooms 10000
+   sum of labels < n+h 9888
+   sum of labels = n+h 112
+   closed by (i) 1005
+   closed by (ii), exchanged 2383
+   closed by (ii), fits 507
+   no turn 2890
+   obstructed cuts among three: 0 335
+   regions with a cycle 3225
+   fair at once 1422

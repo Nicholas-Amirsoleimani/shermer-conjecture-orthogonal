@@ -1,0 +1,91 @@
+✔ [4397/4581] Built Rooms.Statement (894ms)
+✔ [6678/6698] Built RightAngle.Defs (3.7s)
+✔ [6680/6712] Built Rooms.Cutting (3.8s)
+✔ [6682/6712] Built RightAngle.Complex (1.4s)
+✔ [6683/6716] Built Rooms.Tile (2.5s)
+✔ [6686/6730] Built Rooms.Mountain (1.5s)
+✔ [6688/6730] Built Rooms.Interface (1.2s)
+✔ [6692/6730] Built Rooms.Sweep (1.8s)
+✔ [6694/6730] Built Rooms.Model (1.4s)
+✔ [6698/6730] Built Rooms.Balance (1.5s)
+✔ [6699/6730] Built Rooms.Perturb (1.5s)
+⚠ [6702/6730] Built Rooms.Turn (2.1s)
+warning: Rooms/Turn.lean:37:37: Unused tactic linter: there are no goals left for `done`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [6706/6732] Built Rooms.ModelStep (1.9s)
+✔ [6708/6742] Built Rooms.Dims (1.8s)
+✔ [6710/6742] Built RightAngle.Plane (1.9s)
+✔ [6711/6742] Built Rooms.Restrict (1.3s)
+✔ [6714/6752] Built RightAngle.Signed (1.5s)
+✔ [6716/6752] Built Rooms.Ring (1.4s)
+✔ [6718/6752] Built RightAngle.Net (1.5s)
+✔ [6720/6752] Built RightAngle.Colour (1.2s)
+✔ [6721/6762] Built Rooms.Turning (1.9s)
+✔ [6724/6762] Built RightAngle.Greedy (1.2s)
+✔ [6725/6762] Built Rooms.ModelBal (1.4s)
+✔ [6727/6762] Built Rooms.Components (1.5s)
+✔ [6730/6762] Built RightAngle.Count (1.4s)
+✔ [6731/6762] Built RightAngle.Pieces (8.1s)
+✔ [6734/6762] Built RightAngle.NoFour (1.2s)
+✔ [6735/6762] Built Rooms.Guards (2.5s)
+✔ [6738/6762] Built RightAngle.Merge (1.6s)
+✔ [6739/6768] Built RightAngle.Trees (1.7s)
+✔ [6742/6768] Built Rooms.Limit (2.2s)
+✔ [6743/6768] Built RightAngle.Rooted (3.2s)
+✔ [6746/6770] Built RightAngle.Labelled (1.5s)
+✔ [6748/6770] Built RightAngle.Tracks (1.6s)
+✔ [6749/6782] Built Rooms.Net (2.1s)
+✔ [6752/6786] Built RightAngle.LemmaFive (1.6s)
+✔ [6754/6806] Built RightAngle.Arms (1.4s)
+✔ [6755/6806] Built RightAngle.Reroot (3.6s)
+✔ [6756/6806] Built Rooms.Orient (1.3s)
+✔ [6759/6813] Built RightAngle.Stuck (1.4s)
+✔ [6762/6813] Built RightAngle.Induct (1.7s)
+✔ [6764/6813] Built RightAngle.Paint (1.7s)
+✔ [6765/6813] Built Rooms.Final (1.3s)
+✔ [6767/6813] Built RightAngle.Ring (9.5s)
+✔ [6771/6825] Built RightAngle.Spine (2.7s)
+✔ [6774/6825] Built RightAngle.RingFail (2.9s)
+✔ [6776/6825] Built RightAngle.Extend (1.6s)
+✔ [6778/6825] Built RightAngle.Last (3.4s)
+✔ [6780/6825] Built RightAngle.Cut (1.5s)
+✔ [6782/6825] Built RightAngle.Six (1.3s)
+✔ [6784/6825] Built RightAngle.Main (1.3s)
+✔ [6786/6825] Built RightAngle.Check (1.5s)
+✔ [6788/6825] Built RightAngle.Seven (1.5s)
+✔ [6790/6825] Built RightAngle.Region (2.1s)
+✔ [6792/6825] Built RightAngle.Three (7.1s)
+✔ [6794/6825] Built RightAngle.RingLink (1.6s)
+✔ [6796/6825] Built RightAngle.Whole (1.7s)
+✔ [6798/6825] Built RightAngle.RingSeal (1.3s)
+✔ [6800/6825] Built RightAngle.RingFour (1.8s)
+✔ [6802/6825] Built RightAngle.RingK4 (1.4s)
+✔ [6804/6825] Built RightAngle.RingMix (1.5s)
+✔ [6806/6825] Built RightAngle.RingPaint (2.5s)
+✔ [6808/6825] Built RightAngle.RingDone (1.5s)
+✔ [6810/6825] Built RightAngle.RingRegion (1.4s)
+ℹ [6812/6825] Built ArtGallery (1.1s)
+info: ArtGallery.lean:27:0: 'orthogonal_art_gallery_with_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ArtGallery.lean:28:0: 'orthogonal_art_gallery_with_holes'' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [6815/6825] Built Audit.OwnPolygon (1.4s)
+ℹ [6817/6825] Built Audit.OwnTheoremA (1.7s)
+info: Audit/OwnTheoremA.lean:204:0: 'OwnA.statement_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [6818/6825] Built Audit.Tests (2.0s)
+info: Audit/Tests.lean:435:0: 'Tests.L_isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Tests.lean:436:0: 'Tests.ring_isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Tests.lean:437:0: 'Tests.edges_alone' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Tests.lean:438:0: 'Tests.no_single_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Tests.lean:439:0: 'Tests.ring_two_guards' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Tests.lean:440:0: 'Own.rooms_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [6821/6825] Built Audit.OwnTheoremB (2.0s)
+info: Audit/OwnTheoremB.lean:574:0: 'OwnB.region_isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/OwnTheoremB.lean:575:0: 'OwnB.statement_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6823/6825] Built Audit.SameClass (1.3s)
+warning: Audit/SameClass.lean:64:86: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: Audit/SameClass.lean:151:0: 'SameClass.rooms_to_own' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/SameClass.lean:152:0: 'SameClass.rect_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/SameClass.lean:153:0: 'SameClass.ringGallery_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (6825 jobs).

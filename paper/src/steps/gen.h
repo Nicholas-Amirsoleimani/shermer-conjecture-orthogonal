@@ -1,0 +1,15 @@
+// Generators. Ring quads: 'T' (third side left or right), turns: with 0 open sides, or open side opposite to the entry ("in") or to the exit ("out").
+#pragma once
+#include "region.h"
+struct RQ{ char kind; int side; int open; }; // kind 'T','U'; side: 1 or 3 (T: where the third side is; U: out side); open for U: 0 none, 1 opposite of entry, 2 opposite of exit
+struct Tree{ vector<int> sides; vector<Tree> kids; bool exit=true; }; // exit=true: the side is an exit; else a quad with entry side 0 and links/exits at sides
+inline void hang(Region&R,int q,int s,const Tree&t){ if(t.exit){ R.nb[q][s]=EX; return; } int p=R.add(); R.off[p]=(1+s+R.off[q])&1; R.link(q,s,p,0); if(R.par(q,s)==R.par(p,0)) abort(); for(size_t i=0;i<t.sides.size();i++) hang(R,p,t.sides[i],t.kids[i]); }
+inline Tree randTree(Rng&g,double pExit,int depth){ Tree t; if(depth==0||coin(g,pExit)) return t; t.exit=false; static const vector<vector<int>> K={{},{1},{3},{1,2},{2,3},{1,3},{1,3},{1,3}}; t.sides=K[rnd(g,8)]; for(size_t i=0;i<t.sides.size();i++) t.kids.push_back(randTree(g,pExit,depth-1)); return t; }
+inline bool makeRing(Region&R,const vector<RQ>&w){ int L=w.size(); for(int i=0;i<L;i++) R.add(); R.ring.clear(); R.rin.clear(); R.rout.clear(); R.T.clear(); R.tau=0; int o=0; for(int i=0;i<L;i++){ R.off[i]=o; int out=w[i].kind=='T'?2:w[i].side; o=(1+out+o)&1; R.ring.push_back(i); R.rin.push_back(0); R.rout.push_back(out); if(w[i].kind=='T') R.T.push_back(i); else R.tau++; }
+  if(o!=0) return false; for(int i=0;i<L;i++) R.link(i,R.rout[i],(i+1)%L,0); return true; }
+inline vector<pair<int,int>> openSides(const vector<RQ>&w){ vector<pair<int,int>> r; for(size_t i=0;i<w.size();i++){ if(w[i].kind=='T') r.push_back({(int)i,w[i].side}); else if(w[i].open==1) r.push_back({(int)i,2}); else if(w[i].open==2) r.push_back({(int)i,(w[i].side+2)&3}); } return r; }
+inline bool wellFormed(const Region&R){ // connected, one cycle, every quad: a closed side, not straight; at least 3 T-quads counted from the definition
+  int links=0; for(int q=0;q<R.n;q++){ int d=0; for(int s=0;s<4;s++){ if(R.nb[q][s]!=CL) d++; if(R.nb[q][s]>=0){ links++; if(R.par(q,s)==R.par(R.nb[q][s],R.ns[q][s])) return false; } } if(d==4||d==0) return false; if(d==2&&((R.nb[q][0]!=CL&&R.nb[q][2]!=CL)||(R.nb[q][1]!=CL&&R.nb[q][3]!=CL))) return false; }
+  if(links!=2*R.n) return false; vector<int> seen(R.n,0),st={0}; seen[0]=1; int c=1; while(!st.empty()){ int q=st.back(); st.pop_back(); for(int s=0;s<4;s++) if(R.nb[q][s]>=0&&!seen[R.nb[q][s]]){ seen[R.nb[q][s]]=1; c++; st.push_back(R.nb[q][s]); } } return c==R.n; }
+inline vector<RQ> randRing(Rng&g,int nT,int tau,double pOpen){ vector<RQ> w; for(int i=0;i<nT;i++) w.push_back({'T',coin(g,.5)?1:3,0}); for(int i=0;i<tau;i++) w.push_back({'U',coin(g,.5)?1:3,coin(g,pOpen)?1+rnd(g,2):0}); shuffle(w.begin(),w.end(),g); return w; }
+inline void randBlocks(Region&R,Rng&g,double pairBias){ int E=R.exits.size(); R.blk.assign(E,-1); vector<int> p(E); for(int i=0;i<E;i++) p[i]=i; shuffle(p.begin(),p.end(),g); int b=0,i=0; while(i<E){ int s=coin(g,pairBias)?2:1+rnd(g,5); for(int j=0;j<s&&i<E;j++) R.blk[p[i++]]=b; b++; } R.nB=b; }

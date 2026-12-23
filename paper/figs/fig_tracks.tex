@@ -1,0 +1,66 @@
+% computed; do not edit
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\fill[lightq] (3.6,3.6) -- (5.2,4) -- (5.2,4.4) -- (2.4,5.2) -- cycle;
+\fill[lightq] (1.6,2) -- (3.6,2.8) -- (3.6,3.6) -- (2.4,5.2) -- cycle;
+\fill[lightq] (1.6,2) -- (2,0.8) -- (4.4,2.4) -- (3.6,2.8) -- cycle;
+\fill[lightq] (0,1.2) -- (2,0.8) -- (1.6,2) -- (0.4,2) -- cycle;
+\fill[lightq] (3.2,0) -- (4.4,0.4) -- (4.4,2.4) -- (2,0.8) -- cycle;
+\draw[link] (3.6,3.6) -- (5.2,4);
+\draw[wall] (5.2,4) -- (5.2,4.4);
+\draw[link] (5.2,4.4) -- (2.4,5.2);
+\draw[link] (2.4,5.2) -- (3.6,3.6);
+\draw[wall] (3.6,2.8) -- (3.6,3.6);
+\draw[link] (2.4,5.2) -- (1.6,2);
+\draw[link] (2,0.8) -- (4.4,2.4);
+\draw[link] (4.4,2.4) -- (3.6,2.8);
+\draw[link] (3.6,2.8) -- (1.6,2);
+\draw[link] (0,1.2) -- (2,0.8);
+\draw[link] (2,0.8) -- (1.6,2);
+\draw[wall] (1.6,2) -- (0.4,2);
+\draw[link] (0.4,2) -- (0,1.2);
+\draw[link] (3.2,0) -- (4.4,0.4);
+\draw[wall] (4.4,0.4) -- (4.4,2.4);
+\draw[link] (2,0.8) -- (3.2,0);
+\draw[track,{Stealth[length=5pt]}-{Stealth[length=5pt]},rounded corners=3pt] (4.521,3.315) -- (4.4,3.8) -- (3.8,4.8) -- (3.937,5.281);
+\draw[track,{Circle[length=3.6pt]}-{Stealth[length=5pt]},rounded corners=3pt] (5.2,4.2) -- (3,4.4) -- (2.6,2.4) -- (3.2,1.6) -- (3.8,0.2) -- (3.958,-0.274);
+\draw[track,{Circle[length=3.6pt]}-{Stealth[length=5pt]},rounded corners=3pt] (3.6,3.2) -- (2,3.6) -- (1.515,3.721);
+\draw[track,{Stealth[length=5pt]}-{Stealth[length=5pt]},rounded corners=3pt] (4.224,3.047) -- (4,2.6) -- (1.8,1.4) -- (0.2,1.6) -- (-0.247,1.824);
+\draw[track,{Stealth[length=5pt]}-{Circle[length=3.6pt]},rounded corners=3pt] (0.902,0.51) -- (1,1) -- (1,2);
+\draw[track,{Circle[length=3.6pt]}-{Stealth[length=5pt]},rounded corners=3pt] (4.4,1.4) -- (2.6,0.4) -- (2.323,-0.016);
+\node[wc] at (2.4,5.2) {};
+\node[wc] at (5.2,4) {};
+\node[bc] at (5.2,4.4) {};
+\node[wc] at (4.4,0.4) {};
+\node[bc] at (4.4,2.4) {};
+\node[wc] at (2,0.8) {};
+\node[bc] at (3.2,0) {};
+\node[wc] at (0.4,2) {};
+\node[bc] at (1.6,2) {};
+\node[bc] at (0,1.2) {};
+\node[wc] at (3.6,2.8) {};
+\node[bc] at (3.6,3.6) {};
+\node[lab] at (3.998,5.492) {$t_1$};
+\node[lab] at (4.028,-0.483) {$t_2$};
+\node[lab] at (1.301,3.775) {$t_3$};
+\node[lab] at (-0.444,1.922) {$t_4$};
+\node[lab] at (0.859,0.294) {$t_5$};
+\node[lab] at (2.201,-0.199) {$t_6$};
+\node[lab] at (2.37,1.98) {$X$};
+\draw[line width=0.6pt] (8.6,2.7) -- (7.7,3.9);
+\draw[line width=0.6pt] (7.4,2.9) -- (8.6,2.7);
+\draw[line width=0.6pt] (10,2.3) -- (8.6,2.7);
+\draw[line width=0.6pt] (11.2,2.3) -- (10,2.3);
+\draw[line width=0.6pt] (7.9,1.4) -- (8.6,2.7);
+\node[lab,anchor=south] at (9.3,2.5) {$X$};
+\node[lab] at (9.3,.9) {$G$};
+\node[circle,draw,fill=white,line width=0.6pt,inner sep=1.3pt,font=\footnotesize] at (8.6,2.7) {$t_2$};
+\node[circle,draw,fill=white,line width=0.6pt,inner sep=1.3pt,font=\footnotesize] at (7.7,3.9) {$t_1$};
+\node[circle,draw,fill=white,line width=0.6pt,inner sep=1.3pt,font=\footnotesize] at (7.4,2.9) {$t_3$};
+\node[circle,draw,fill=white,line width=0.6pt,inner sep=1.3pt,font=\footnotesize] at (7.9,1.4) {$t_6$};
+\node[circle,draw,fill=white,line width=0.6pt,inner sep=1.3pt,font=\footnotesize] at (10,2.3) {$t_4$};
+\node[circle,draw,fill=white,line width=0.6pt,inner sep=1.3pt,font=\footnotesize] at (11.2,2.3) {$t_5$};
+\end{tikzpicture}
+\caption{Left: the region of Figure~\ref{fig:regions}(a) with its six tracks. An arrow marks an open end, a dot a closed end. Right: the crossing graph $G$; its five edges are the five quads. The tracks $t_2$ and $t_4$ cross at the four-way $X$.}\label{fig:tracks}
+\end{figure}

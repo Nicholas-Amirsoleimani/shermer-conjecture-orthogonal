@@ -1,0 +1,70 @@
+% computed; do not edit
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\fill[lightq] (2.574,2.97) -- (3.366,3.762) -- (3.366,5.808) -- (1.716,4.422) -- cycle;
+\fill[lightq] (4.686,3.762) -- (5.61,2.97) -- (6.534,5.082) -- (4.686,5.082) -- cycle;
+\fill[lightq] (3.96,0.792) -- (6.534,0) -- (5.61,1.518) -- (3.96,1.518) -- cycle;
+\fill[lightq] (0,0) -- (2.574,0.792) -- (1.716,2.046) -- (0.792,2.046) -- cycle;
+\fill[hole] (0.792,2.046) -- (0.792,4.422) -- (1.716,4.422) -- (1.716,2.046) -- cycle;
+\fill[hole] (2.574,0.792) -- (2.574,2.97) -- (5.61,2.97) -- (5.61,1.518) -- (3.96,1.518) -- (3.96,0.792) -- cycle;
+\draw[link] (1.716,4.422) -- (3.366,5.808);
+\draw[link] (0,5.808) -- (0.792,4.422);
+\draw[link] (5.61,2.97) -- (4.686,3.762);
+\draw[link] (3.366,3.762) -- (2.574,2.97);
+\draw[link] (1.716,4.422) -- (2.574,2.97);
+\draw[link] (5.61,2.97) -- (6.534,5.082);
+\draw[link] (6.534,0) -- (3.96,0.792);
+\draw[link] (2.574,0.792) -- (0,0);
+\draw[link] (6.534,0) -- (5.61,1.518);
+\draw[link] (2.574,0.792) -- (1.716,2.046);
+\draw[link] (0.792,2.046) -- (0,0);
+\draw[wall] (0,0) -- (6.534,0) -- (6.534,5.082) -- (4.686,5.082) -- (4.686,3.762) -- (3.366,3.762) -- (3.366,5.808) -- (0,5.808) -- cycle;
+\draw[wall] (0.792,2.046) -- (0.792,4.422) -- (1.716,4.422) -- (1.716,2.046) -- cycle;
+\draw[wall] (2.574,0.792) -- (2.574,2.97) -- (5.61,2.97) -- (5.61,1.518) -- (3.96,1.518) -- (3.96,0.792) -- cycle;
+\node[slab,fill=white,inner sep=0.6pt] at (-0.168,-0.168) {2};
+\node[slab,fill=white,inner sep=0.6pt] at (6.702,-0.168) {4};
+\node[slab,fill=white,inner sep=0.6pt] at (6.702,5.25) {1};
+\node[slab,fill=white,inner sep=0.6pt] at (4.518,5.25) {4};
+\node[slab,fill=white,inner sep=0.6pt] at (4.518,3.93) {2};
+\node[slab,fill=white,inner sep=0.6pt] at (3.534,3.93) {1};
+\node[slab,fill=white,inner sep=0.6pt] at (3.534,5.976) {2};
+\node[slab,fill=white,inner sep=0.6pt] at (-0.168,5.976) {4};
+\node[slab,fill=white,inner sep=0.6pt] at (0.96,2.214) {3};
+\node[slab,fill=white,inner sep=0.6pt] at (0.96,4.254) {1};
+\node[slab,fill=white,inner sep=0.6pt] at (1.548,4.254) {3};
+\node[slab,fill=white,inner sep=0.6pt] at (1.548,2.214) {1};
+\node[slab,fill=white,inner sep=0.6pt] at (2.784,1.002) {2,4};
+\node[slab,fill=white,inner sep=0.6pt] at (2.742,2.802) {4};
+\node[slab,fill=white,inner sep=0.6pt] at (5.442,2.802) {3};
+\node[slab,fill=white,inner sep=0.6pt] at (5.442,1.686) {2};
+\node[slab,fill=white,inner sep=0.6pt] at (3.792,1.686) {3};
+\node[slab,fill=white,inner sep=0.6pt] at (3.75,1.002) {1,3};
+\node[bc] at (0,0) {};
+\node[wc] at (6.534,0) {};
+\node[bc] at (6.534,5.082) {};
+\draw[line width=0.6pt] (6.534,5.082) circle (3.7pt);
+\node[wc] at (4.686,5.082) {};
+\node[bc] at (4.686,3.762) {};
+\node[wc] at (3.366,3.762) {};
+\draw[line width=0.6pt] (3.366,3.762) circle (3.7pt);
+\node[bc] at (3.366,5.808) {};
+\node[wc] at (0,5.808) {};
+\node[wc] at (0.792,2.046) {};
+\node[bc] at (0.792,4.422) {};
+\draw[line width=0.6pt] (0.792,4.422) circle (3.7pt);
+\node[wc] at (1.716,4.422) {};
+\node[bc] at (1.716,2.046) {};
+\draw[line width=0.6pt] (1.716,2.046) circle (3.7pt);
+\node[wc] at (2.574,0.792) {};
+\node[bc] at (2.574,2.97) {};
+\node[wc] at (5.61,2.97) {};
+\node[bc] at (5.61,1.518) {};
+\node[wc] at (3.96,1.518) {};
+\node[bc] at (3.96,0.792) {};
+\draw[line width=0.6pt] (3.96,0.792) circle (3.7pt);
+\fill[black] (3.96,0.792) -- (3.802,0.792) arc[start angle=180,end angle=342.897,radius=0.158] -- cycle;
+\fill[black] (2.574,0.792) -- (2.574,1.137) arc[start angle=90,end angle=124.38,radius=0.345] -- cycle;
+\end{tikzpicture}
+\caption{An orthogonal polygon with $n=18$ corners and $h=2$ holes (hatched), cut into $n/2+h-1=10$ convex quads by the dashed diagonals. Every diagonal joins a black and a white corner. The numbers are the colors of the corners. There are $h=2$ breaks, marked by black sectors; two corners carry two colors. Every quad has all four colors at its corners, and each color occurs $(n+h)/4=5$ times. The five encircled corners, those with color $1$, see the whole polygon. Quads that are not straight are gray; they form four regions of one quad each.}\label{fig:room}
+\end{figure}

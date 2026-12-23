@@ -1,0 +1,95 @@
+seed 1 largest number of tracks 36
+   L10 free root 49902
+   L10 parity lemma 31
+   L10 v even 15038
+   L10 v odd 3022
+   case 1 588
+   case 2 A 64971
+   case 2 B(i) 10
+   case 2 B(ii) 3012
+   fair at once 31419
+   mirror 8677
+   regions 100000
+   stuck 68581
+   swap 5
+   v=1 2855
+   v=3 167
+   y=s 22863
+   y=s' 22822
+   y=t1 22896
+seed 2 largest number of tracks 33
+   L10 free root 49727
+   L10 parity lemma 29
+   L10 v even 15072
+   L10 v odd 3003
+   case 1 631
+   case 2 A 64828
+   case 2 B(i) 14
+   case 2 B(ii) 2989
+   fair at once 31538
+   mirror 8693
+   regions 100000
+   stuck 68462
+   swap 3
+   v=1 2863
+   v=3 140
+   y=s 22833
+   y=s' 22839
+   y=t1 22790
+seed 3 largest number of tracks 34
+   L10 free root 49627
+   L10 parity lemma 36
+   L10 v even 14893
+   L10 v odd 2976
+   case 1 596
+   case 2 A 64556
+   case 2 B(i) 10
+   case 2 B(ii) 2966
+   fair at once 31872
+   mirror 8666
+   regions 100000
+   stuck 68128
+   swap 2
+   v=1 2815
+   v=3 161
+   y=s 22588
+   y=s' 22784
+   y=t1 22756
+seed 4 largest number of tracks 35
+   L10 free root 49539
+   L10 parity lemma 34
+   L10 v even 15025
+   L10 v odd 2980
+   case 1 601
+   case 2 A 64598
+   case 2 B(i) 9
+   case 2 B(ii) 2971
+   fair at once 31821
+   mirror 8840
+   regions 100000
+   stuck 68179
+   swap 5
+   v=1 2823
+   v=3 157
+   y=s 22823
+   y=s' 22771
+   y=t1 22585
+seed 5 largest number of tracks 35
+   L10 free root 49518
+   L10 parity lemma 31
+   L10 v even 15096
+   L10 v odd 3043
+   case 1 618
+   case 2 A 64645
+   case 2 B(i) 21
+   case 2 B(ii) 3022
+   fair at once 31694
+   mirror 8676
+   regions 100000
+   stuck 68306
+   swap 6
+   v=1 2890
+   v=3 153
+   y=s 22841
+   y=s' 22603
+   y=t1 22862

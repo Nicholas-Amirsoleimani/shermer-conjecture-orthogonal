@@ -1,0 +1,183 @@
+\section{Regions with a cycle}\label{sec:ring}
+
+Let $K$ be a region of kind \kR. We call its cycle the \emph{ring} and speak of \emph{ring quads} and \emph{ring links}. A ring quad that is passed straight by the ring is neither a straight quad nor a four-way.
+So one of its two other sides is closed, and the other one, its \emph{third side}, is a link or an exit of $K$ and leads away from the ring. We call such a quad a \emph{T-quad}; there are at least three. At the other ring quads the ring \emph{turns}.
+
+The part of $K$ that is reached through the third side of a T-quad $Q$ is a tree, perhaps empty. The \emph{arm} of $Q$ is the set of the tracks that contain this third side or pass a quad of this part. So $Q$ is the only quad that is
+passed by a track of the arm and by a track outside the arm. No track of an arm contains a ring link, and the arms of different T-quads are disjoint.
+
+\subsection*{Opening the ring}
+Direct the ring and choose three T-quads $Q_1,Q_2,Q_3$. (In this section $h$, $i$ and $j$ are indices from $1$ to $3$; $h$ is not the number of holes.) For $i=1,2,3$ let $\ell_i$ be the link by which the ring leaves $Q_i$, let $\ell_i^-$ be its side in $Q_i$ and $\ell_i^+$ its side in the next quad, and let $K_i$ be $K$ without
+the link $\ell_i$. The sides $\ell_i^-$ and $\ell_i^+$ are now ends of tracks; we call them \emph{cut ends}, and they count neither as open nor as closed.
+
+The region $K_i$ is a tree, so we can use Section~\ref{sec:tracks} for it; in particular its crossing graph $G_i$ is a tree. Let $c_i'$ and $c_i''$ be the tracks of $K_i$ with the ends $\ell_i^-$ and $\ell_i^+$, and let $r_i$ be the track that contains the third side of $Q_i$.
+So $r_i$ crosses $c_i'$ at $Q_i$, and it has a closed end there. Together $c_i'$ and $c_i''$ form the track $c_i$ of $K$ that contains $\ell_i$; the other tracks of $K_i$ are the other tracks of $K$. If the ring has no turn, $c_i'=c_i''$ is one
+track that runs once around the ring. Otherwise $c_i'\ne c_i''$, because each of them leaves the ring, or ends, at the first turn that it reaches, and does not come back.
+
+The blocks are those of $K$. If we take supports, fair assignments, $k_U$ and $w_U$ for $K_i$, we say \emph{at level $i$}. The levels differ only in the tracks $c_i$, which are whole or in two parts: a track of $K$ other than $c_i$ and
+$c_j$ belongs to $\supp(B)$ at level $i$ if and only if it does at level $j$.
+
+\begin{lemma}[Closing the ring]\label{lem:close}
+Let $K_i$ be colored without breaks, and suppose that
+\begin{enumerate}
+\item[(i)] $c_i'$, $c_i''$ and $r_i$ have three different axes, or
+\item[(ii)] $\ell_i^-$ and $\ell_i^+$ have the same pair of colors.
+\end{enumerate}
+Then $K$ has a coloring with at most one break in which every exit has the same axis as before, and in which the two ends of every track with two open ends, except perhaps $c_i$ in case \textup{(i)}, have opposite signed pairs.
+
+If the axes of the exits are those of a fair assignment on the set of all tracks of $K_h$, with $h=i$ in case \textup{(i)} and with any $h$ in case \textup{(ii)}, then all blocks are good in this coloring.
+\end{lemma}
+
+\begin{proof}
+Let $\ell_i^-$ be the east side of $Q_i$ and the third side its north side. (If necessary, reflect the picture; this changes the sign of all signed pairs and nothing else.) The closed side is in the south.
+
+(i) Give to the east side the colors of $\ell_i^+$ and leave the west side as it is. Their pairs have different axes, so they have exactly one color in common: let $\{m,a\}$ be the pair in the west, $\{m,b\}$ the pair in the east, and $u$ the missing color.
+The pairs with the axis of $r_i$ are $\{m,u\}$ and $\{a,b\}$. If the west or the east side has $m$ at its northern corner, the north side gets $m$ at one such corner and $u$ at its other end. This makes one break, in the north; the colors of the west and
+the east side at the southern corners are different, and the south side takes them. If $m$ is at both southern corners, the north side takes $a$ and $b$, and the south side gets $m$ and $u$: one break, in the south. The quads behind the north side
+form a tree; color them anew from this side, with the same axes and without breaks. The tracks of $K$ that pass $Q_i$ are $c_i$ and $r_i$, and $r_i$ has a closed end. So \eqref{eq:ends} holds for every track with two open ends other than $c_i$.
+
+(ii) If the colors of $\ell_i^-$ and $\ell_i^+$ fit, change nothing. Otherwise the same two colors are exchanged. Let $Q_i$ have the colors $1,2,3,4$ at its south-west, north-west, north-east and south-east corner. Give to the east side $4$ in the north
+and $3$ in the south, to the south side $1$ in the west and $3$ in the east, and change nothing else. The west and the east side still show all four colors, and the only break is at the north-east corner. In both cases every side but the south side has the
+same pair as before. So opposite sides of a quad have opposite signed pairs, except the north and the south side of $Q_i$; and the two sides of a link have opposite signed pairs, also at $\ell_i$, because one of $\ell_i^-,\ell_i^+$ is even and the other
+odd. A track with two open ends does not pass $Q_i$ from north to south. So its signed pair changes the sign at every step, as in \eqref{eq:ends}.
+
+\emph{Blocks.} Blocks of odd size are always good. Let $|B|$ be even. If $\supp(B)$ is not empty at level $h$, then \eqref{eq:goodalpha} holds, and $B$ is good. If it is empty, some axis occurs on exactly one track of $\full(B)$, by (F3). This track has two
+open ends, so it has no cut end and is a track of $K$ other than $c_h$. Its ends have opposite signed pairs, and \be{} holds.
+\end{proof}
+
+\subsection*{Counting}
+Let the ring have a turn. To close it by Lemma~\ref{lem:close}(i) we need three different axes on $c_i',c_i'',r_i$. Therefore, up to Step~7, \emph{we say at level $i$ that $c_i''$ crosses $c_i'$ and $r_i$, too}. These two \emph{additional crossings} count in (F1),
+$k_W$ and $w_W$, but they are not edges of $G_i$ and do not belong to a quad. Lemma~\ref{lem:greedy} and \eqref{eq:kw} hold as before. (If the ring has only one turn, $c_i'$ and $c_i''$ cross there already; then only the crossing of $c_i''$ and $r_i$ is additional.)
+
+Let $W$ be a set of tracks of $K_i$. The \emph{loss} of a set $Y\subseteq W$ in $W$ is the sum of the numbers $w_W(t)-k_W(t)\ge0$ over $t\in Y$. If it is $0$, all open ends of tracks of $Y$ are served in $W$, by \eqref{eq:kw}. An open end in a block $B$ with
+$\supp(B)\not\subseteq W$ contributes nothing to $k_W$, so it adds $1$ to the loss. A closed end of a track of $W$ is \emph{loose in $W$} if the other track at its quad is not in $W$.
+
+For $Y\subseteq W$ a \emph{hinge} of $Y$ in $W$ is a quad at which a track of $Y$ and a track of $W\setminus Y$ cross and no closed side is an end of the track of $Y$; so the other track has a closed end there. The next lemma says that a set $Y$ with $k_W\ge3$ on $Y$
+needs a hinge, unless it contains $r_i$, and one more for each end that it wastes.
+
+\begin{lemma}[Hinges]\label{lem:hinge}
+Let $Y\subseteq W$ be a non-empty set of tracks of $K_i$ without $c_i'$ and $c_i''$, and let $k_W(t)\ge3$ for all $t\in Y$. Let $\beta$ be the number of hinges of $Y$ in $W$, $x$ the number of ends of tracks of $Y$ that are loose in $W$, $\lambda$ the loss of
+$Y$ in $W$, and $\varrho=1$ if $r_i\in Y$, otherwise $\varrho=0$. Then
+\[
+\beta+\varrho\ge1+x+\lambda .
+\]
+\end{lemma}
+
+\begin{proof}
+Let two tracks of $Y$ cross at $e$ quads, and a track of $Y$ and one of $W\setminus Y$ at $q$ quads. Let $y$ and $z$ be the numbers of open and closed ends of tracks of $Y$. These tracks have no cut ends, so $y+z=2|Y|$; and $e\le|Y|-1$, because $G_i$ is a tree.
+Every quad has a closed side. At each of the $e$ quads, and at each of the $q$ quads that is not a hinge, a closed side is an end of a track of $Y$; the loose ends lie at other quads. So $z\ge e+(q-\beta)+x$. The tracks of $Y$ take part in at most $\varrho$
+additional crossings, that of $r_i$ and $c_i''$. Therefore
+\[
+3|Y|\le\sum_{t\in Y}k_W(t)\le2e+q+\varrho+y-\lambda=2e+q+\varrho+2|Y|-z-\lambda\le2|Y|+e+\beta+\varrho-x-\lambda ,
+\]
+and $e\le|Y|-1$ gives the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:R}]
+\step{No turn.} If we regard the two cut ends as closed sides, $K_1$ is a tree without a four-way. As in the proof of Proposition~\ref{prop:T} for this case, there is a fair assignment on the set of all tracks of $K_1$. Color $K_1$ accordingly. The sides
+$\ell_1^-$ and $\ell_1^+$ are the two ends of the track $c_1'=c_1''$, so by \eqref{eq:ends} they have opposite signed pairs. One of them is even and the other odd, so they have the same pair, and Lemma~\ref{lem:close}(ii) closes the ring.
+
+\step{From now on let the ring have a turn.} If for some $i$ there is a fair assignment on the set of all tracks of $K_i$, then $c_i',c_i'',r_i$ have three different axes, and Lemma~\ref{lem:close}(i) closes the ring. \emph{So suppose that there is none
+for $i=1,2,3$.} Let $Z_i$ be a set of tracks of $K_i$ without a fair assignment that has the fewest tracks. It is not empty.
+
+\step{Plan.} The set $Z_i$ is the obstruction at $Q_i$. Steps 1 to 4 look at one obstruction: it contains $c_i',c_i'',r_i$ and no track of the other two arms, it has at most one end to spare, and a block $B_i$ links the arm of $Q_i$ to the outside.
+Steps 5 to 7 compare the three obstructions. If $Z_i$ contained $c_j$ for some $j\ne i$, each of the other two would cost it an end, and not the same one; so it does not (Step~5). It follows that $Z_i$ consists of only four tracks, $c_i',c_i'',r_i$ and one more
+(Step~6), and that no two of the three sets have a track in common or cross (Step~7). So one assignment suits all blocks and gives three different axes to $c_1,c_2,c_3$ (Step~8). If we color with it and go once around the ring, the colors change by $0$ or by one
+of these three axes, and then a T-quad on the track with this axis closes the ring with one break (Step~9). See Figure~\ref{fig:stuck}.
+
+\input{figs/fig_stuck}
+
+\step{Step 1: $Z_i$ contains $c_i',c_i'',r_i$.} Every set with fewer tracks has a fair assignment, so $k_{Z_i}\ge3$ on $Z_i$ by Lemma~\ref{lem:greedy}. Let $G_i[Z_i]$ have $\kappa$ components, so $e=|Z_i|-\kappa$ edges; let $x$ be the number of loose ends in
+$Z_i$ and $\lambda$ the loss of $Z_i$ in itself. Let $\delta$ be the number of the tracks $c_i',c_i''$ in $Z_i$, and $\varepsilon$ the number of additional crossings of two tracks of $Z_i$. The tracks of $Z_i$ have $z\ge e+x$ closed and $2|Z_i|-\delta-z$ open
+ends. Hence
+\[
+\sum_{t\in Z_i}k_{Z_i}(t)=2e+2\varepsilon+(2|Z_i|-\delta-z)-\lambda\le3|Z_i|-\kappa+2\varepsilon-\delta-x-\lambda ,
+\]
+that is,
+\begin{equation}\label{eq:loss}
+\kappa+x+\lambda+\sum_{t\in Z_i}\bigl(k_{Z_i}(t)-3\bigr)\le2\varepsilon-\delta .
+\end{equation}
+As $\kappa\ge1$, we have $\varepsilon\ge1$, so $c_i''\in Z_i$. Let $\varepsilon=1$. If $c_i'\in Z_i$, the right side is $0$, which is impossible. If not, then $r_i\in Z_i$ and the right side is $1$. But in $G_i$ the arm of $Q_i$ is joined to the other tracks only by
+the crossing of $r_i$ and $c_i'$; so $r_i$ and $c_i''$ are in different components, and $\kappa\ge2$, a contradiction. So $\varepsilon=2$, all three tracks are in $Z_i$, and the right side is $2$. (In particular the ring has more than one turn.)
+
+Since $Z_i$ contains both parts of $c_i$, \emph{we may regard it also as a set of $|Z_i|-1$ tracks of $K$}, with $c_i$ in place of $c_i'$ and $c_i''$. If $c_j\notin Z_i$ for some $j$, these are tracks of $K_j$. Since $G_j$ is a tree, there are then at most
+$|Z_i|-2$ quads at which two of them cross, and so $\kappa\ge2$. Thus \eqref{eq:loss} gives:
+\begin{gather}
+\text{if $c_j\notin Z_i$ for some $j$, then $\kappa=2$, $x=\lambda=0$, and $k_{Z_i}=3$ on $Z_i$;}\label{eq:tightring}\\
+\text{in any case $x+\lambda\le1$.}\label{eq:loose}
+\end{gather}
+
+\step{Step 2: The part $Y$ of $Z_i$ in the arm of $Q_i$ has no loss in $Z_i$.} It contains $r_i$, but not $c_i'$ and $c_i''$. A track of $Y$ can cross a track of $Z_i\setminus Y$ only at $Q_i$, and there $r_i$ has a closed end. So there is no hinge, and
+Lemma~\ref{lem:hinge} gives $\lambda=0$ for $Y$.
+
+\step{Step 3: If $j\ne i$, no track of the arm of $Q_j$ is in $Z_i$.} Let $Y$ be the set of these tracks in $Z_i$. It contains none of $c_i',c_i'',r_i$. Its tracks can cross a track of $Z_i\setminus Y$ only at $Q_j$, where $r_j$ has a closed end; so again there
+is no hinge. By Lemma~\ref{lem:hinge}, $Y$ is empty.
+
+\step{Step 4: There is a block $B_i$ of even size with an exit $p_i$ on a track of $Z_i$ in the arm of $Q_i$ and an exit $p_i'$ on a track of $Z_i$ outside this arm.} Suppose not. The part $Y$ of $Z_i$ in the arm and the rest $Z_i\setminus Y$ have fair
+assignments, because they have fewer tracks than $Z_i$. In the second one $c_i'$ and $c_i''$ have different axes. Permute the axes in the first one so that $r_i$ gets the third axis. Tracks of $Y$ and of $Z_i\setminus Y$ cross only where $r_i$ crosses $c_i'$ and
+$c_i''$; so (F1) holds on $Z_i$. For each block of even size, its exits on tracks of $Z_i$ are all on tracks of $Y$ or all on tracks of $Z_i\setminus Y$; so (F2) and (F3) hold as well. This is a fair assignment on $Z_i$, a contradiction.
+
+We choose $B_i$, $p_i$, $p_i'$ once for each $i$. By Step~2, $p_i$ is served in $Z_i$. So at level $i$ the set $\supp(B_i)$ is contained in $Z_i$ and contains the track of $p_i$; the latter is true at every level, because this track contains no ring link.
+If $j\ne i$, the track of $p_j$ is not in $Z_i$, by Step~3. Hence $\supp(B_j)\not\subseteq Z_i$ at level $i$, $B_j\ne B_i$, and
+\begin{equation}\label{eq:link}
+\text{if $j\ne i$ and $p_j'$ lies on a track of $Z_i$, then it adds $1$ to the loss of $Z_i$.}
+\end{equation}
+
+\step{Step 5: If $j\ne i$, then $c_j\notin Z_i$.} Suppose that $c_j\in Z_i$. Let $F_j$ be the set of the tracks of $K$ that are in $Z_j$, but neither in $Z_i$ nor in the arm of $Q_j$. It contains none of $c_i,c_j,r_j$; so its tracks are whole at both levels. By the choice of
+$p_j'$, its track is in $Z_i$ or in $F_j$.
+
+(a) \emph{Where $F_j$ is attached.} Let $Y\subseteq F_j$ be non-empty. By Lemma~\ref{lem:hinge}, at level $j$ with $W=Z_j$, there is a hinge $N$: a track $t\in Y$ crosses a track $t'\in Z_j\setminus Y$, and $t'$ has a closed end there. Here $t'$ is not in the arm
+of $Q_j$, since otherwise $N=Q_j$ and $t$ would be a part of $c_j$. So $t'\in Z_i$ or $t'\in F_j\setminus Y$. In the first case the end of $t'$ at $N$ is loose in $Z_i$, because $t\notin Z_i$. For $Y=F_j$ only the first case is possible. So if $F_j$ is not empty, the
+lemma gives
+\begin{equation}\label{eq:Fj}
+1+x_j+\lambda_j\le\beta_j\le x ,
+\end{equation}
+where $\beta_j,x_j,\lambda_j$ belong to $F_j$ in $Z_j$, and $x$ is the number of loose ends in $Z_i$.
+
+(b) \emph{All of $c_1,c_2,c_3$ are in $Z_i$, and $x=1$, $\lambda=0$.} If $x=0$, then $F_j$ is empty, so the track of $p_j'$ is in $Z_i$, and $\lambda\ge1$ by \eqref{eq:link}. So $x+\lambda\ge1$ in any case, and \eqref{eq:tightring} shows that $c_1,c_2,c_3$ are all
+in $Z_i$. Let $h$ be the third index; what we have said about $j$ holds for $h$, too. So if $x=0$, both $p_j'$ and $p_h'$ add to the loss; they are different exits, because $B_j\ne B_h$, and $\lambda\ge2$, which contradicts \eqref{eq:loose}. Hence $x=1$ and $\lambda=0$.
+
+(c) \emph{Contradiction.} By \eqref{eq:link} the tracks of $p_j'$ and $p_h'$ are not in $Z_i$, so they are in $F_j$ and in $F_h$. By \eqref{eq:Fj}, $F_j$ has no loose end and no loss in $Z_j$, and $F_h$ none in $Z_h$. We shall show that $F_j\subseteq F_h$. Then
+$p_j'$ lies on a track of $F_h$ and, as in \eqref{eq:link}, adds $1$ to the loss of $F_h$ in $Z_h$: a contradiction.
+
+Let $N_0$ be the quad with the only loose end in $Z_i$, and $g$ the track at $N_0$ that is not in $Z_i$. By (a), for $h$ and $Y=F_h$, there is a hinge with a loose end in $Z_i$; this is $N_0$, and so $g\in F_h$. Suppose now that $Y=F_j\setminus F_h$ is not empty,
+and take $N,t,t'$ as in (a). The track $t\in F_j$ is not in $Z_i$ and, by Step~3, not in the arm of $Q_h$; since it is not in $F_h$, it is not in $Z_h$. If $t'\in Z_i$, then $N=N_0$ and $t=g\in F_h$, a contradiction. If $t'\in F_j\setminus Y$, then $t'\in F_h$, and
+its end at $N$ is loose in $Z_h$, because $t\notin Z_h$; but $F_h$ has no loose end, a contradiction. This proves Step~5.
+
+So \eqref{eq:tightring} holds for every $i$: \emph{$\kappa=2$, there is no loose end and no loss in $Z_i$, and $k_{Z_i}=3$.}
+
+\step{Step 6: $Z_i$ has four tracks.} The tracks $c_i'$ and $r_i$ cross at $Q_i$, so they are in the same component of $G_i[Z_i]$. If $c_i''$ were in it, too, the other component would be a set $Y$ as in Lemma~\ref{lem:hinge}, with $W=Z_i$ and $\beta=\varrho=0$,
+which is impossible. So $c_i'$ and $c_i''$ are in different components, and $G_i[Z_i]$ with the edge $c_i'c_i''$ is a tree $H$. As lists we take the pair $\{c_i'',r_i\}$ and the non-empty sets $\supp(B)\subseteq Z_i$ of the blocks $B$ of even size. Since there is
+no loss, no track of $Z_i$ is in $\full(B)$ for a block $B$ with empty support. So all totals are $k_{Z_i}=3$, (F3) is no condition on $Z_i$, and a solution of this system would be a fair assignment on $Z_i$. Hence there is no solution. All lists have even size, and by
+Lemma~\ref{lem:four}
+\[
+Z_i=\{c_i',c_i'',r_i,v_i\} ,
+\]
+and the edges and lists are the six pairs of these tracks. Among them are the edges $c_i'r_i$ and $c_i'c_i''$ and the list $\{c_i'',r_i\}$. So $v_i$ crosses exactly one of $c_i',c_i'',r_i$, and with each of the two others it forms the support, at level $i$, of a block
+of even size. All open ends of tracks of $Z_i$ lie in these two blocks, because they are served.
+
+\step{Step 7: $Z_1,Z_2,Z_3$, as sets of tracks of $K$, are disjoint, and no track of one of them crosses a track of another one.} Let $j\ne i$. By Steps~5 and~3, $c_i$ and $r_i$ are not in $Z_j$. If $v_i$ crosses $r_i$, it does so behind the third side of $Q_i$,
+because $r_i$ crosses $c_i'$ at $Q_i$; so $v_i$ is in the arm of $Q_i$ and not in $Z_j$. Otherwise $\{v_i,r_i\}$ is the support of a block $B$ at level $i$. By Step~5, $v_i\ne c_j$; so $v_i$ and $r_i$ are in $\supp(B)$ at level $j$, too. If $v_i$ were in $Z_j$, its
+end in $B$ would add $1$ to the loss of $Z_j$, because $r_i\notin Z_j$; but this loss is $0$. So $Z_i$ and $Z_j$ are disjoint. If a track of $Z_i$ and a track of $Z_j$ crossed at a quad, a closed side of this quad would be an end of one of them and loose in $Z_i$ or in $Z_j$, a contradiction.
+
+\step{Step 8: A common assignment.} Let $d_1,d_2,d_3$ be the three axes. From now on we work at level $1$, \emph{without the additional crossings}. Let $V$ be the set of all tracks of $Z_1,Z_2,Z_3$. For $i=1,2,3$ give the axis $d_i$ to $c_i$ (for $i=1$ to both $c_1'$
+and $c_1''$), and the other two axes to $r_i$ and $v_i$.
+
+\emph{This is fair on $V$.} (F1) By Steps~6 and~7 the only crossings are those of $c_i$ and $r_i$, and of $v_i$ with one of these two. (F2), (F3) Let $B$ be a block of even size with $\supp(B)\subseteq V$ at level $1$ and with an exit on a track of $V$, say of
+$Z_i$. We show that at level $1$ the set $\supp(B)$ is not empty and satisfies \eqref{eq:goodalpha}; then (F2) holds, and (F3) is no condition. For an axis $d$ let $n_d$ be the number of exits of $B$ on tracks of $V$ with the axis $d$. The two parts of a track
+$c_j$ have the same axis. So, at level $i$ as well as at level $1$, $n_d$ has the parity of the number of tracks of $V$ in $\supp(B)$ with the axis $d$. At level $i$ the set $\supp(B)$ consists of $v_i$ and one of $c_i',c_i'',r_i$, by Step~6, and these two have
+different axes. So $n_d$ is odd for two axes $d$, and the claim follows at level $1$.
+
+\emph{It extends to a fair assignment $\varphi$ on the set of all tracks of $K_1$.} Let $W\supset V$, $W\ne V$, be a set of tracks of $K_1$. If we had $k_W(t)\ge3$ for all $t\in W\setminus V$, Lemma~\ref{lem:hinge} with $Y=W\setminus V$ would give a hinge (additional
+crossings do not matter, because $c_1',c_1'',r_1\in V$): a track outside $V$ crosses a track of some $Z_i$, and the latter has a closed end there. This end is loose in $Z_i$, a contradiction. So we can take away the tracks outside $V$ one by one, each with
+$k_W(t)\le2$ at its turn, and put them back in the opposite order with Lemma~\ref{lem:greedy}.
+
+\step{Step 9: Closing the ring.} Color $K_1$ without breaks according to $\varphi$. As $\varphi(c_1')=\varphi(c_1'')=d_1$, the two sides of every link of $K$ have the same axis, and $\ell_i$ has the axis $d_i$. In particular the colors of $\ell_1^+$ are those of
+$\ell_1^-$ at the same ends plus one vector $\Delta$ of $\FF_2^2$. If $\Delta=0$ or $\Delta=d_1$, then $\ell_1^-$ and $\ell_1^+$ have the same pair, and Lemma~\ref{lem:close}(ii) closes the ring at $Q_1$.
+
+Otherwise $\Delta=d_j$ with $j\ne1$. Without the links $\ell_1$ and $\ell_j$ the region $K$ falls into two connected parts, and each of the two links joins them. Add $\Delta$ to all colors in one part. The axes do not change, and there are still no breaks. Now the
+colors fit at $\ell_1$, and at $\ell_j$ they differ by $\Delta=d_j$, the axis of $\ell_j$. So we have a coloring of $K_j$ without breaks in which $\ell_j^-$ and $\ell_j^+$ have the same pair, and Lemma~\ref{lem:close}(ii) closes the ring at $Q_j$. In both cases the
+exits have the axes given by $\varphi$, so all blocks are good, by the second part of Lemma~\ref{lem:close} with $h=1$.
+\end{proof}
+
+This proves Proposition~\ref{prop:R}, and with Proposition~\ref{prop:T} and Lemma~\ref{lem:takeout} it completes the proof of Theorem~\ref{thm:breaks}, and so of Theorem~\ref{thm:main} for polygons in general position.

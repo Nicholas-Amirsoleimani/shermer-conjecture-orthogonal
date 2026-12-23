@@ -1,0 +1,25 @@
+seed 5 largest number of quads 43 no assertion failed
+   closed by (i) 2318685
+   closed by (ii), exchanged 76249
+   closed by (ii), fits 77469
+   closing at Q_1 79
+   closing at another Q_j 76
+   no turn 153563
+   obstructed cuts among three: 0 640229
+   obstructed cuts among three: 1 191945
+   obstructed cuts among three: 2 14108
+   obstructed cuts among three: 3 155
+   regions with a cycle 1000000
+   three obstructed 155
+   turns 0 153563
+   turns 1 76758
+   turns 2 153637
+   turns 3 76930
+   turns 4 153341
+   turns 5 77696
+   turns 6 154000
+   turns 7 76976
+   turns 8 77099
+   v on c' 84
+   v on c'' 152
+   v on r 229

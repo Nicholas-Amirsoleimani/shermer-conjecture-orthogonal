@@ -1,0 +1,353 @@
+Lemma 9.2 tight                                                                            23540
+Step 9: closed at Q_1, Delta=0                                                             272832
+Step 9: closed at Q_1, Delta=d_1                                                           272268
+Step 9: closed at Q_j, Delta=d_j                                                           546008
+claim (9.1)                                                                                853639
+claim (9.2)                                                                                853639
+claim (9.3)                                                                                853639
+claim G_i is a tree                                                                        1480154
+claim Lemma 6.1 extends                                                                    16803131
+claim Lemma 9.1(i) runs                                                                    626515
+claim Lemma 9.2                                                                            1097353
+claim Step 1: contains c',c'',r                                                            853639
+claim Step 1: e=|Z|-kappa                                                                  853639
+claim Step 1: more than one turn                                                           853639
+claim Step 1: number of open ends                                                          853639
+claim Step 1: z>=e+x                                                                       853639
+claim Step 1: |Z|-1 tracks of K                                                            853639
+claim Step 2                                                                               853639
+claim Step 3                                                                               3453931
+claim Step 4: B_i != B_j                                                                   3361576
+claim Step 4: linking block                                                                853639
+claim Step 4: supp(B_i) in Z_i                                                             1213077
+claim Step 5: c_j not in Z_i                                                               6546648
+claim Step 6: c',c'' in different components                                               3273324
+claim Step 6: four tracks                                                                  3273324
+claim Step 6: open ends lie in the two blocks                                              3273324
+claim Step 6: the two supports                                                             6546648
+claim Step 6: v_i crosses exactly one                                                      3273324
+claim Step 7: disjoint                                                                     3273324
+claim Step 7: no crossing                                                                  3273324
+claim Step 8: extension                                                                    17581996
+claim Step 8: fair on V                                                                    1091108
+claim Step 8: phi fair on all tracks of K_1                                                1091108
+claim Step 8: some k_W<=2 outside V                                                        3273010
+claim Step 8: taking away reaches V                                                        1091108
+claim Step 9: Delta=d_j                                                                    546008
+claim Step 9: axis of l_i                                                                  3273324
+claim Step 9: fits at l_1                                                                  546008
+claim Step 9: one vector Delta                                                             1091108
+claim Step 9: same pair at l_j                                                             1091108
+claim Step 9: two parts                                                                    546008
+claim after Step 5: kappa=2, no loose end, no loss                                         3273324
+claim c'=c'' exactly if no turn                                                            1480154
+claim cut fair, 9.1(i): at most one break                                                  626515
+claim cut fair, 9.1(i): axes of the exits                                                  626515
+claim cut fair, 9.1(i): is a colouring                                                     626515
+claim cut fair, 9.1(i): no bad block                                                       626515
+claim cut fair, 9.1(i): opposite ends                                                      626515
+claim remark: kappa+x+lambda=2 gives four tracks                                           853639
+claim remark: kappa=2 separates c',c''                                                     853639
+claim three axes at Q_i                                                                    626515
+claim three cuts obstructed, 9.1(ii): at most one break                                    1091108
+claim three cuts obstructed, 9.1(ii): axes of the exits                                    1091108
+claim three cuts obstructed, 9.1(ii): is a colouring                                       1091108
+claim three cuts obstructed, 9.1(ii): no bad block                                         1091108
+claim three cuts obstructed, 9.1(ii): opposite ends                                        1091108
+claim weak: Step 1                                                                         31172
+cut fair, 9.1(i) breaks=1                                                                  626515
+obstructed cuts                                                                            853639
+pairs                                                                                      1665970
+regions                                                                                    293431
+regions tau=6                                                                              26958
+regions tau=7                                                                              91579
+regions tau=8                                                                              174894
+regions with three or more obstructed cuts                                                 272777
+regions with two obstructed cuts                                                           14654
+smallest set size 4 kappa 2 x 0 lambda 0                                                   853639
+smallest sets                                                                              853639
+three cuts obstructed, 9.1(ii) breaks=0                                                    272832
+three cuts obstructed, 9.1(ii) breaks=1                                                    818276
+three cuts obstructed: tau=6 T=4                                                           51032
+three cuts obstructed: tau=6 T=6                                                           43772
+three cuts obstructed: tau=6 T=8                                                           5028
+three cuts obstructed: tau=7 T=4                                                           176968
+three cuts obstructed: tau=7 T=6                                                           147980
+three cuts obstructed: tau=7 T=8                                                           15772
+three cuts obstructed: tau=8 T=4                                                           342596
+three cuts obstructed: tau=8 T=6                                                           278044
+three cuts obstructed: tau=8 T=8                                                           29916
+triples with three obstructed cuts                                                         1091108
+v_i crosses c_i'                                                                           946964
+v_i crosses c_i''                                                                          948068
+v_i crosses r_i                                                                            1378292
+v_i is a track with ring links                                                             503976
+v_i is no track with ring links                                                            2769348
+weak triples                                                                               31172
+weak: three linked sets                                                                    31172
+FAILURES 0
+Lemma 9.2 tight                                                                            24015
+Step 9: closed at Q_1, Delta=0                                                             273356
+Step 9: closed at Q_1, Delta=d_1                                                           272441
+Step 9: closed at Q_j, Delta=d_j                                                           545391
+claim (9.1)                                                                                853980
+claim (9.2)                                                                                853980
+claim (9.3)                                                                                853980
+claim G_i is a tree                                                                        1482540
+claim Lemma 6.1 extends                                                                    16868023
+claim Lemma 9.1(i) runs                                                                    628560
+claim Lemma 9.2                                                                            1098089
+claim Step 1: contains c',c'',r                                                            853980
+claim Step 1: e=|Z|-kappa                                                                  853980
+claim Step 1: more than one turn                                                           853980
+claim Step 1: number of open ends                                                          853980
+claim Step 1: z>=e+x                                                                       853980
+claim Step 1: |Z|-1 tracks of K                                                            853980
+claim Step 2                                                                               853980
+claim Step 3                                                                               3460118
+claim Step 4: B_i != B_j                                                                   3357774
+claim Step 4: linking block                                                                853980
+claim Step 4: supp(B_i) in Z_i                                                             1212918
+claim Step 5: c_j not in Z_i                                                               6547128
+claim Step 6: c',c'' in different components                                               3273564
+claim Step 6: four tracks                                                                  3273564
+claim Step 6: open ends lie in the two blocks                                              3273564
+claim Step 6: the two supports                                                             6547128
+claim Step 6: v_i crosses exactly one                                                      3273564
+claim Step 7: disjoint                                                                     3273564
+claim Step 7: no crossing                                                                  3273564
+claim Step 8: extension                                                                    17610584
+claim Step 8: fair on V                                                                    1091188
+claim Step 8: phi fair on all tracks of K_1                                                1091188
+claim Step 8: some k_W<=2 outside V                                                        3273262
+claim Step 8: taking away reaches V                                                        1091188
+claim Step 9: Delta=d_j                                                                    545391
+claim Step 9: axis of l_i                                                                  3273564
+claim Step 9: fits at l_1                                                                  545391
+claim Step 9: one vector Delta                                                             1091188
+claim Step 9: same pair at l_j                                                             1091188
+claim Step 9: two parts                                                                    545391
+claim after Step 5: kappa=2, no loose end, no loss                                         3273564
+claim c'=c'' exactly if no turn                                                            1482540
+claim cut fair, 9.1(i): at most one break                                                  628560
+claim cut fair, 9.1(i): axes of the exits                                                  628560
+claim cut fair, 9.1(i): is a colouring                                                     628560
+claim cut fair, 9.1(i): no bad block                                                       628560
+claim cut fair, 9.1(i): opposite ends                                                      628560
+claim remark: kappa+x+lambda=2 gives four tracks                                           853980
+claim remark: kappa=2 separates c',c''                                                     853980
+claim three axes at Q_i                                                                    628560
+claim three cuts obstructed, 9.1(ii): at most one break                                    1091188
+claim three cuts obstructed, 9.1(ii): axes of the exits                                    1091188
+claim three cuts obstructed, 9.1(ii): is a colouring                                       1091188
+claim three cuts obstructed, 9.1(ii): no bad block                                         1091188
+claim three cuts obstructed, 9.1(ii): opposite ends                                        1091188
+claim weak: Step 1                                                                         31237
+cut fair, 9.1(i) breaks=1                                                                  628560
+obstructed cuts                                                                            853980
+pairs                                                                                      1666424
+regions                                                                                    293563
+regions tau=6                                                                              27066
+regions tau=7                                                                              91909
+regions tau=8                                                                              174588
+regions with all cuts obstructed                                                           1
+regions with three or more obstructed cuts                                                 272791
+regions with two obstructed cuts                                                           14833
+smallest set size 4 kappa 2 x 0 lambda 0                                                   853980
+smallest sets                                                                              853980
+three cuts obstructed, 9.1(ii) breaks=0                                                    273356
+three cuts obstructed, 9.1(ii) breaks=1                                                    817832
+three cuts obstructed: tau=6 T=4                                                           51496
+three cuts obstructed: tau=6 T=6                                                           44144
+three cuts obstructed: tau=6 T=8                                                           4888
+three cuts obstructed: tau=7 T=4                                                           175828
+three cuts obstructed: tau=7 T=6                                                           149760
+three cuts obstructed: tau=7 T=8                                                           16100
+three cuts obstructed: tau=8 T=4                                                           340656
+three cuts obstructed: tau=8 T=6                                                           278408
+three cuts obstructed: tau=8 T=8                                                           29908
+triples with three obstructed cuts                                                         1091188
+v_i crosses c_i'                                                                           951128
+v_i crosses c_i''                                                                          946608
+v_i crosses r_i                                                                            1375828
+v_i is a track with ring links                                                             506708
+v_i is no track with ring links                                                            2766856
+weak triples                                                                               31237
+weak: three linked sets                                                                    31237
+FAILURES 0
+Lemma 9.2 tight                                                                            23811
+Step 9: closed at Q_1, Delta=0                                                             274600
+Step 9: closed at Q_1, Delta=d_1                                                           274329
+Step 9: closed at Q_j, Delta=d_j                                                           546811
+claim (9.1)                                                                                857249
+claim (9.2)                                                                                857249
+claim (9.3)                                                                                857249
+claim G_i is a tree                                                                        1486920
+claim Lemma 6.1 extends                                                                    16877793
+claim Lemma 9.1(i) runs                                                                    629671
+claim Lemma 9.2                                                                            1100444
+claim Step 1: contains c',c'',r                                                            857249
+claim Step 1: e=|Z|-kappa                                                                  857249
+claim Step 1: more than one turn                                                           857249
+claim Step 1: number of open ends                                                          857249
+claim Step 1: z>=e+x                                                                       857249
+claim Step 1: |Z|-1 tracks of K                                                            857249
+claim Step 2                                                                               857249
+claim Step 3                                                                               3469261
+claim Step 4: B_i != B_j                                                                   3377336
+claim Step 4: linking block                                                                857249
+claim Step 4: supp(B_i) in Z_i                                                             1218496
+claim Step 5: c_j not in Z_i                                                               6574440
+claim Step 6: c',c'' in different components                                               3287220
+claim Step 6: four tracks                                                                  3287220
+claim Step 6: open ends lie in the two blocks                                              3287220
+claim Step 6: the two supports                                                             6574440
+claim Step 6: v_i crosses exactly one                                                      3287220
+claim Step 7: disjoint                                                                     3287220
+claim Step 7: no crossing                                                                  3287220
+claim Step 8: extension                                                                    17649592
+claim Step 8: fair on V                                                                    1095740
+claim Step 8: phi fair on all tracks of K_1                                                1095740
+claim Step 8: some k_W<=2 outside V                                                        3286923
+claim Step 8: taking away reaches V                                                        1095740
+claim Step 9: Delta=d_j                                                                    546811
+claim Step 9: axis of l_i                                                                  3287220
+claim Step 9: fits at l_1                                                                  546811
+claim Step 9: one vector Delta                                                             1095740
+claim Step 9: same pair at l_j                                                             1095740
+claim Step 9: two parts                                                                    546811
+claim after Step 5: kappa=2, no loose end, no loss                                         3287220
+claim c'=c'' exactly if no turn                                                            1486920
+claim cut fair, 9.1(i): at most one break                                                  629671
+claim cut fair, 9.1(i): axes of the exits                                                  629671
+claim cut fair, 9.1(i): is a colouring                                                     629671
+claim cut fair, 9.1(i): no bad block                                                       629671
+claim cut fair, 9.1(i): opposite ends                                                      629671
+claim remark: kappa+x+lambda=2 gives four tracks                                           857249
+claim remark: kappa=2 separates c',c''                                                     857249
+claim three axes at Q_i                                                                    629671
+claim three cuts obstructed, 9.1(ii): at most one break                                    1095740
+claim three cuts obstructed, 9.1(ii): axes of the exits                                    1095740
+claim three cuts obstructed, 9.1(ii): is a colouring                                       1095740
+claim three cuts obstructed, 9.1(ii): no bad block                                         1095740
+claim three cuts obstructed, 9.1(ii): opposite ends                                        1095740
+claim weak: Step 1                                                                         31750
+cut fair, 9.1(i) breaks=1                                                                  629671
+obstructed cuts                                                                            857249
+pairs                                                                                      1672950
+regions                                                                                    294709
+regions tau=6                                                                              27280
+regions tau=7                                                                              91482
+regions tau=8                                                                              175947
+regions with three or more obstructed cuts                                                 273935
+regions with two obstructed cuts                                                           14670
+smallest set size 4 kappa 2 x 0 lambda 0                                                   857249
+smallest sets                                                                              857249
+three cuts obstructed, 9.1(ii) breaks=0                                                    274600
+three cuts obstructed, 9.1(ii) breaks=1                                                    821140
+three cuts obstructed: tau=6 T=4                                                           51820
+three cuts obstructed: tau=6 T=6                                                           44496
+three cuts obstructed: tau=6 T=8                                                           4944
+three cuts obstructed: tau=7 T=4                                                           175884
+three cuts obstructed: tau=7 T=6                                                           148424
+three cuts obstructed: tau=7 T=8                                                           15832
+three cuts obstructed: tau=8 T=4                                                           344424
+three cuts obstructed: tau=8 T=6                                                           280252
+three cuts obstructed: tau=8 T=8                                                           29664
+triples with three obstructed cuts                                                         1095740
+v_i crosses c_i'                                                                           954440
+v_i crosses c_i''                                                                          947596
+v_i crosses r_i                                                                            1385184
+v_i is a track with ring links                                                             504784
+v_i is no track with ring links                                                            2782436
+weak triples                                                                               31750
+weak: three linked sets                                                                    31750
+FAILURES 0
+Lemma 9.2 tight                                                                            23909
+Step 9: closed at Q_1, Delta=0                                                             273490
+Step 9: closed at Q_1, Delta=d_1                                                           273963
+Step 9: closed at Q_j, Delta=d_j                                                           548383
+claim (9.1)                                                                                856792
+claim (9.2)                                                                                856792
+claim (9.3)                                                                                856792
+claim G_i is a tree                                                                        1485588
+claim Lemma 6.1 extends                                                                    16859068
+claim Lemma 9.1(i) runs                                                                    628796
+claim Lemma 9.2                                                                            1102317
+claim Step 1: contains c',c'',r                                                            856792
+claim Step 1: e=|Z|-kappa                                                                  856792
+claim Step 1: more than one turn                                                           856792
+claim Step 1: number of open ends                                                          856792
+claim Step 1: z>=e+x                                                                       856792
+claim Step 1: |Z|-1 tracks of K                                                            856792
+claim Step 2                                                                               856792
+claim Step 3                                                                               3467684
+claim Step 4: B_i != B_j                                                                   3367302
+claim Step 4: linking block                                                                856792
+claim Step 4: supp(B_i) in Z_i                                                             1216239
+claim Step 5: c_j not in Z_i                                                               6575016
+claim Step 6: c',c'' in different components                                               3287508
+claim Step 6: four tracks                                                                  3287508
+claim Step 6: open ends lie in the two blocks                                              3287508
+claim Step 6: the two supports                                                             6575016
+claim Step 6: v_i crosses exactly one                                                      3287508
+claim Step 7: disjoint                                                                     3287508
+claim Step 7: no crossing                                                                  3287508
+claim Step 8: extension                                                                    17653340
+claim Step 8: fair on V                                                                    1095836
+claim Step 8: phi fair on all tracks of K_1                                                1095836
+claim Step 8: some k_W<=2 outside V                                                        3287203
+claim Step 8: taking away reaches V                                                        1095836
+claim Step 9: Delta=d_j                                                                    548383
+claim Step 9: axis of l_i                                                                  3287508
+claim Step 9: fits at l_1                                                                  548383
+claim Step 9: one vector Delta                                                             1095836
+claim Step 9: same pair at l_j                                                             1095836
+claim Step 9: two parts                                                                    548383
+claim after Step 5: kappa=2, no loose end, no loss                                         3287508
+claim c'=c'' exactly if no turn                                                            1485588
+claim cut fair, 9.1(i): at most one break                                                  628796
+claim cut fair, 9.1(i): axes of the exits                                                  628796
+claim cut fair, 9.1(i): is a colouring                                                     628796
+claim cut fair, 9.1(i): no bad block                                                       628796
+claim cut fair, 9.1(i): opposite ends                                                      628796
+claim remark: kappa+x+lambda=2 gives four tracks                                           856792
+claim remark: kappa=2 separates c',c''                                                     856792
+claim three axes at Q_i                                                                    628796
+claim three cuts obstructed, 9.1(ii): at most one break                                    1095836
+claim three cuts obstructed, 9.1(ii): axes of the exits                                    1095836
+claim three cuts obstructed, 9.1(ii): is a colouring                                       1095836
+claim three cuts obstructed, 9.1(ii): no bad block                                         1095836
+claim three cuts obstructed, 9.1(ii): opposite ends                                        1095836
+claim weak: Step 1                                                                         31502
+cut fair, 9.1(i) breaks=1                                                                  628796
+obstructed cuts                                                                            856792
+pairs                                                                                      1672632
+regions                                                                                    294435
+regions tau=6                                                                              27277
+regions tau=7                                                                              91236
+regions tau=8                                                                              175922
+regions with three or more obstructed cuts                                                 273959
+regions with two obstructed cuts                                                           14439
+smallest set size 4 kappa 2 x 0 lambda 0                                                   856792
+smallest sets                                                                              856792
+three cuts obstructed, 9.1(ii) breaks=0                                                    273490
+three cuts obstructed, 9.1(ii) breaks=1                                                    822346
+three cuts obstructed: tau=6 T=4                                                           51864
+three cuts obstructed: tau=6 T=6                                                           44704
+three cuts obstructed: tau=6 T=8                                                           4920
+three cuts obstructed: tau=7 T=4                                                           175592
+three cuts obstructed: tau=7 T=6                                                           147476
+three cuts obstructed: tau=7 T=8                                                           16020
+three cuts obstructed: tau=8 T=4                                                           344584
+three cuts obstructed: tau=8 T=6                                                           281224
+three cuts obstructed: tau=8 T=8                                                           29452
+triples with three obstructed cuts                                                         1095836
+v_i crosses c_i'                                                                           953168
+v_i crosses c_i''                                                                          955060
+v_i crosses r_i                                                                            1379280
+v_i is a track with ring links                                                             507792
+v_i is no track with ring links                                                            2779716
+weak triples                                                                               31502
+weak: three linked sets                                                                    31502
+FAILURES 0

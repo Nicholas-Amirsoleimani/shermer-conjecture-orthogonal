@@ -1,0 +1,9 @@
+.lake/
+__pycache__/
+.DS_Store
+*.aux
+*.log
+*.blg
+*.bbl
+*.out.tmp
+!lean/build.log

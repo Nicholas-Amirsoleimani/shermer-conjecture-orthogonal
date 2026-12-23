@@ -1,0 +1,1148 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,patterns}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1em
+
+% ------------------------------------------------------------ statements
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+% ------------------------------------------------------------ macros
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\kT}{\textup{(T)}}
+\newcommand{\kR}{\textup{(R)}}
+\newcommand{\al}{\textup{($\alpha$)}}
+\newcommand{\be}{\textup{($\beta$)}}
+\newcommand{\sd}{\mathbin{\triangle}}
+\newcommand{\step}[1]{\smallskip\noindent\emph{#1}}
+\DeclareMathOperator{\bl}{bl}
+\DeclareMathOperator{\wh}{wh}
+\DeclareMathOperator{\beyond}{beyond}
+\DeclareMathOperator{\load}{load}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\full}{full}
+% styles shared by all figures
+\definecolor{lightq}{gray}{0.90}
+\definecolor{darkq}{gray}{0.72}
+\tikzset{
+  wall/.style={line width=0.9pt,line cap=round,line join=round},
+  link/.style={line width=0.45pt,dash pattern=on 2.2pt off 1.6pt},
+  hole/.style={pattern=north east lines,pattern color=black!35},
+  track/.style={line width=1.1pt,black!62},
+  blk/.style={line width=0.7pt,dash pattern=on 0.8pt off 1.6pt},
+  exit/.style={line width=0.6pt,-{Stealth[length=4.5pt]}},
+  bc/.style={circle,fill=black,draw=black,line width=0.4pt,inner sep=0pt,minimum size=3.4pt},
+  wc/.style={circle,fill=white,draw=black,line width=0.5pt,inner sep=0pt,minimum size=3.4pt},
+  lab/.style={font=\footnotesize,inner sep=1.5pt},
+  slab/.style={font=\scriptsize,inner sep=1pt},
+}
+\begin{document}
+
+\title[Shermer's conjecture for orthogonal polygons with holes]{A proof of Shermer's conjecture for orthogonal polygons with holes}
+\author{Nicholas Amirsoleimani}
+\address{Independent researcher}
+\email{namir@berkeley.edu}
+\date{23 December 2026}
+\subjclass[2020]{Primary 68U05; Secondary 05C10, 05C15, 52C99}
+\keywords{Art gallery theorem, orthogonal polygon, holes, vertex guards, convex
+quadrilateralization, coloring}
+
+\begin{abstract}
+We prove Shermer's conjecture from the 1980s: every orthogonal polygon with $n$ vertices
+and $h$ holes can be guarded by $\floor{(n+h)/4}$ guards placed at vertices. To our knowledge,
+this was previously known only for $h\le2$ and for polygons with a special quadrilateralization.
+For every $h$, there are polygons that require this many guards. As in the classical case $h=0$,
+we partition the polygon into convex quadrilaterals and color its vertices with four colors,
+but now a vertex may carry more than one color. We show that every quadrilateral can see all
+four colors at the cost of one additional color for each hole. The proof is by induction. We
+remove a connected group of branching quadrilaterals, color the remaining parts inductively,
+and use the $24$ permutations of the colors to fit them back together. The proof does not
+depend on any computation, and the theorem has been verified in the proof assistant Lean.
+\end{abstract}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+This paper began with a game. In \emph{No Dark Corners} (\url{https://nodarkcorners.app}), a puzzle game I make, you place a few lanterns to light up a whole
+room. The game is based on the art gallery problem, with lanterns instead of guards. Many of its rooms have pillars, making them polygons with holes. To create
+the rooms, I needed programs that find the smallest number of lanterns, and I thought I might as well try using them for research on the problem itself. That
+led to the conjecture proved here.
+
+\subsection{The question}\label{subsec:question}
+An \emph{orthogonal polygon with $h$ holes} is a bounded, connected set $P$ in
+the plane that equals the closure of its interior and whose boundary consists of
+$h+1$ pairwise disjoint simple polygons with all edges horizontal or vertical:
+an outer polygon and $h$ \emph{holes} inside it. Thus each edge has interior
+points of $P$ on exactly one side. Moreover, no hole lies inside another, and
+$P$ consists of the points that lie inside or on the outer polygon and not
+inside any hole; we explain why at the beginning of Section~\ref{sec:cut}.
+Conversely, suppose we have $h+1$ pairwise disjoint simple polygons with
+horizontal and vertical edges, $h$ of them inside the remaining one and none of
+these inside another. Then they bound an orthogonal polygon with $h$ holes in
+this way.
+
+Consecutive edges are perpendicular. We write $n$ for the number of \emph{all}
+corners (vertices), including those of the holes; $n$ is even, and at every
+corner the angle of $P$ is $90^\circ$ or $270^\circ$. A guard at a point $g$ of
+$P$ \emph{sees} a point $x$ if the segment $gx$ lies in $P$ (the segment may
+touch the boundary). A set of corners \emph{guards} $P$ if every point of $P$ is
+seen from one of them. Such guards are called \emph{vertex guards}.
+
+The art gallery problem asks how many guards are needed in the worst case. For a simple polygon with
+$n$ corners and edges in arbitrary directions, the answer is $\floor{n/3}$ (Chv\'atal \cite{Chvatal75}; Fisk
+\cite{Fisk78}). Kahn, Klawe, and Kleitman \cite{KKK83} proved that for orthogonal polygons without
+holes, the answer is $\floor{n/4}$. For orthogonal polygons with holes, the following conjecture was
+posed in the 1980s.
+
+\begin{conjecture}[Shermer; {\cite[Conjecture~5.4]{ORourke87}}]\label{conj:shermer}
+$\floor{(n+h)/4}$ vertex guards are sufficient for every orthogonal polygon with $n$ corners
+and $h$ holes.
+\end{conjecture}
+
+We prove this conjecture.
+
+\begin{theorem}\label{thm:main}
+Every orthogonal polygon with $n$ corners and $h$ holes can be guarded by at most
+$\floor{(n+h)/4}$ vertex guards.
+\end{theorem}
+
+For every $h$, there are polygons for which the bound cannot be lowered. When $h=0$, this is classical
+\cite{KKK83}. For even $h>0$, Hoffmann \cite[Fig.~1]{Hoffmann94} gave such polygons with $n=7h$
+corners, and for odd $h$ we add one room to them, which yields $n=7h+1$; see Section~\ref{sec:remarks}.
+(The survey \cite[Table~33.1.1]{ORourke17} lists this lower bound as well.) We do not claim that the
+bound is attained for every pair $(n,h)$. We point this out because Shermer's 1992 survey states the
+conjecture with an equality sign \cite[Conjecture~4]{Shermer92}, whereas the version in
+\cite{ORourke87}, like ours, is phrased in terms of a sufficient number.
+
+The restriction to corners matters. If guards may stand anywhere in $P$, then
+$\floor{n/4}$ of them suffice for every number of holes, by a theorem of Hoffmann
+\cite{Hoffmann90,Hoffmann94}.
+
+\subsection{What was known}
+Table~\ref{tab:known} lists the published upper bounds for vertex guards that we are aware of; see also the survey \cite[Table~33.1.1]{ORourke17}. For $h=0$, there are several proofs besides the original one. Lubiw \cite{Lubiw85} and Sack \cite{Sack84} each gave another proof of the existence of a convex quadrilateralization, from which the bound follows, while Gy\H{o}ri \cite{Gyori86} and O'Rourke \cite{ORourke83} proved the bound using partitions into other pieces; see \cite[Chapter~2]{ORourke87}. Aggarwal \cite{Aggarwal84} proved the conjecture for $h=1$. A shorter proof by Shermer appears in \cite[Theorem~5.5]{ORourke87}, and further proofs were given by \.{Z}yli\'nski \cite{Zylinski06} and by Michael and Pinciu \cite{MichaelPinciu16}. (In \cite{ORourke87} and \cite{Zylinski06}, the bound for $h=1$ is written as $\floor{n/4}$, which is the same number because $n$ is even.) The case $h=2$ follows from $h=1$ by cutting along one diagonal \cite[Theorem~3]{MichaelPinciu16}; it is also stated in \cite{Zylinski06} and is usually credited to Aggarwal's thesis, which we have not been able to consult. (O'Rourke \cite[pp.~141, 144]{ORourke87}, Shermer \cite[p.~1390]{Shermer92}, and Hoffmann \cite{Hoffmann94} report the two-hole theorem in that thesis as a statement about guards that may stand anywhere.) \.{Z}yli\'nski \cite{Zylinski06} proved the conjecture for all polygons that have a quadrilateralization whose dual graph is a cactus. Aside from this, to our knowledge, the conjecture was open for every $h\ge3$; Michael and Pinciu \cite{MichaelPinciu16} describe it as verified only for $h\le2$. Jo and Kaul \cite{JoKaul} announced the bound $\floor{(n+\frac53h)/4}$ for every $h$, but to our knowledge no proof has been published.
+
+\begin{table}[t]
+\caption{Published upper bounds for the number of vertex guards.}\label{tab:known}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\hline
+Bound & Condition & Source\\
+\hline
+$\floor{n/4}$ & $h=0$ & Kahn, Klawe, Kleitman \cite{KKK83}\\
+$\floor{(n+1)/4}$ & $h=1$ & Aggarwal \cite{Aggarwal84}; Shermer in \cite[Theorem~5.5]{ORourke87}; \cite{Zylinski06}; \cite{MichaelPinciu16}\\
+$\floor{(n+2)/4}$ & $h=2$ & Michael, Pinciu \cite[Theorem~3]{MichaelPinciu16}; stated in \cite{Zylinski06}; credited to Aggarwal\\
+$\floor{(n+h)/4}$ & some quadrilateralization has a cactus as dual graph & \.{Z}yli\'nski \cite[Theorem~1.5]{Zylinski06}\\
+$\floor{(n+2h)/4}$ & none & O'Rourke \cite[Theorem~5.1]{ORourke87}\\
+$\floor{n/3}$ & none & Hoffmann, Kriegel \cite{HK96}\\
+$\floor{(4n+h-1)/13}$ & none & Michael, Pinciu \cite[Theorem~4]{MichaelPinciu16}\\
+$\floor{(17n-8)/52}$ & none & Michael, Pinciu \cite[Theorem~4]{MichaelPinciu16}\\
+\hline
+\end{tabular}
+\end{table}
+
+Every hole has at least four corners, as does the outer polygon, so $h\le(n-4)/4$. Theorem~\ref{thm:main} therefore implies all the bounds in Table~\ref{tab:known}, and in terms of $n$ alone it gives
+\[
+\floor{(5n-4)/16}
+\]
+vertex guards, where the best previous bound was $\floor{(17n-8)/52}$; note that $5/16=0.3125$, whereas $17/52=0.3269\ldots$. Hoffmann \cite{Hoffmann94} conjectured that $\floor{2n/7}$ is the right number ($2/7=0.2857\ldots$).
+
+\subsection{The idea of the proof}\label{subsec:idea}
+Like Kahn, Klawe, and Kleitman, we begin by cutting $P$ along diagonals into convex quadrilaterals, which we call \emph{quads}. The \emph{dual graph} has a node for every quad and an edge for every diagonal used. If $h=0$, this graph is a tree, and we can color the corners of $P$ with four colors, quad by quad, so that every quad has all four colors at its corners. The rarest color occurs at most $\floor{n/4}$ times. Guards placed at the corners with this color see everything, since a convex quad is visible from each of its corners. If there are holes, however, the dual graph has cycles, and after a walk around a cycle, the colors need not fit together.
+
+\input{figs/fig_room}
+
+\emph{One additional color per hole.} We allow a corner to carry several colors. As we go around a corner, its color may change inside a quad, between the two sides of the quad that meet there; we call such a change a \emph{break}. If there are at most $h$ breaks altogether, then the corners carry at most $n+h$ colors, the rarest color occurs at most $\floor{(n+h)/4}$ times, and we are done as before; see Figure~\ref{fig:room}. The number $h$ is also the number of independent cycles in the dual graph. So we need to prove that \emph{one break for each independent cycle is enough} (Theorem~\ref{thm:breaks}). This is a statement about quads glued along sides, no longer about polygons, and we prove it by induction.
+
+\emph{Corridors are flexible.} We call a quad \emph{straight} if it is glued to other quads along exactly two sides, and those sides are opposite. A \emph{corridor} is a maximal row of straight quads. A corridor between two sides with given colors costs $0$, $1$, or $2$ breaks, and exactly $1$ on average if the colors at one end are permuted in all $24$ ways (Lemma~\ref{lem:corridor}).
+
+\emph{Regions are simple.} The other quads form connected \emph{regions}. The angles of $P$ do not allow much branching: in the dual graph, a region is a tree with at most one node of degree four, or it has exactly one cycle and no node of degree four (Proposition~\ref{prop:regions}).
+
+\emph{Take out one region $K$.} The rest splits into parts, which we color by induction. We may still permute the four colors of a colored part as we like. Suppose a part is joined to $K$ by $m$ corridors. They close $m-1$ cycles, so we may spend $m-1$ breaks on them, but on average over the $24$ permutations of the part's colors they cost $m$ breaks. If the permutations do not all cost the same, then one of them costs less than the average, that is, at most $m-1$. The permutations can all cost the same only if the colors of $K$ at these corridors satisfy a parity condition. Even when this condition holds, there is one case in which we can save the break in another way, by a better coloring of the part itself. We call the set of the $m$ sides of $K$ where the corridors begin a \emph{block}, and we call the block \emph{good} if one of the two ways is available (Lemma~\ref{lem:takeout}). So it is enough to look at one region: if $K$ is a tree, it needs a coloring without breaks in which all blocks are good; if $K$ has a cycle, one break is allowed.
+
+\emph{Color $K$ along straight lines.} Going straight through the quads of $K$, from side to opposite side, divides $K$ into \emph{tracks}. If $K$ is a tree, a coloring without breaks is simply a choice of one of three values for every track, with different values for tracks that cross. Every block imposes one more condition, on the tracks that end in it. If there were always some track with at most two conditions, we could choose the values one after another. This is nearly true: a track has only two ends, and at almost every crossing one of the two tracks stops, so few ends are left for the blocks. An exact count shows that the choice always works if there is no node of degree four, and that otherwise there is only one possible obstruction: four tracks, with one condition for any two of them, so that the conditions form a complete graph $K_4$ (Lemma~\ref{lem:four}). A parity argument overcomes this obstruction; only here do we use the fact that the picture lies in the plane.
+
+\emph{If $K$ has a cycle}, we cut it open beside a quad through which the cycle goes straight, and close it again at that quad with one break. This can fail as well, but there are at least three such quads. If all three cuts are obstructed, each obstruction consists of four tracks as before, and the three obstructions are disjoint. We can then give three tracks of the cycle three different values, and one of them always absorbs the error that remains when the cycle is closed.
+
+Table~\ref{tab:plan} shows where these steps are carried out.
+
+\begin{table}[t]
+\caption{Plan of the proof.}\label{tab:plan}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
+\hline
+Section & Statement & Content & Uses\\
+\hline
+\ref{sec:cut} & Theorem~\ref{thm:cut} & convex quads, found by a sweep; every diagonal joins a black and a white corner & Lemma~\ref{lem:cut}\\
+\ref{sec:regions} & Proposition~\ref{prop:regions} & regions: a tree with at most one four-way, or one cycle & angles, Lemma~\ref{lem:loads}\\
+\ref{sec:breaks} & Theorem~\ref{thm:breaks} & a coloring with at most $h$ breaks; it implies Theorem~\ref{thm:main} & \ref{thm:cut}, \ref{prop:regions}, and \ref{lem:takeout}, \ref{prop:T}, \ref{prop:R}\\
+\ref{sec:induction} & Lemma~\ref{lem:takeout} & induction: take out one region & Lemma~\ref{lem:corridor}\\
+\ref{sec:tracks} & Lemmas~\ref{lem:greedy}, \ref{lem:sealed} & tracks, fair assignments, sealed sets & \\
+\ref{sec:lists} & Lemmas~\ref{lem:four}, \ref{lem:parity} & forests with lists & Lemma~\ref{lem:leaf}\\
+\ref{sec:tree} & Proposition~\ref{prop:T} & regions without a cycle & \ref{lem:greedy}, \ref{lem:sealed}, \ref{lem:four}, \ref{lem:parity}, \ref{lem:roots}, \ref{lem:signs}, plane\\
+\ref{sec:ring} & Proposition~\ref{prop:R} & regions with a cycle & \ref{lem:greedy}, \ref{lem:sealed}, \ref{lem:four}, \ref{lem:close}, \ref{lem:hinge}\\
+\ref{sec:limit} & & polygons not in general position & limit argument\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{What is new}
+The quadrilateralization and the use of the rarest color are classical, and other ingredients have precedents as well. Labelings in which a vertex may carry several colors go back to Hoffmann and Kriegel \cite{HK93,HK96}, who speak of colored pebbles. \.{Z}yli\'nski \cite{Zylinski06} splits vertices, which comes to the same thing, and matches colorings of parts by permuting colors; Jo and Kaul \cite{JoKaul} duplicate vertices. The tracks are the ``S-paths'' of Hoffmann and Kriegel \cite[pp.~5--6]{HK93}. For quadrangulations of the plane, Berman and Shank \cite{BermanShank79} proved that a coloring of the corners with four colors is the same as a choice of three values for the tracks, different at crossings (we cite this as stated in \cite[Corollary~6]{NNO16}). Nakamoto, Noguchi, and Ozeki \cite[Theorem~2]{NNO16} proved the corresponding result on surfaces, where a condition for closed curves is added. For $h=0$, O'Rourke \cite[Theorem~3.2]{ORourke87} characterized the dual graphs: they are the trees with degrees at most four in which no two nodes of degree four are joined by a path of (zero or more) nodes of degree three. The ``charges'' of diagonals in that proof play the same role as our loads in Section~\ref{sec:regions}.
+
+As far as we know, the following are new: the shape of the regions for polygons with holes, where quads in which a path turns are included (Proposition~\ref{prop:regions}); the exact cost of a corridor and the averaging over the permutations, which reduce the conjecture to a statement about one region at a time (Lemmas~\ref{lem:corridor} and~\ref{lem:takeout}); and the conditions that the blocks impose on the tracks, together with their solution (Sections~\ref{sec:tracks} to~\ref{sec:ring}).
+
+Sections~\ref{sec:tracks} to~\ref{sec:ring} use nothing from Sections~\ref{sec:cut} and~\ref{sec:regions}, and Section~\ref{sec:lists} can be read on its own. The paper is self-contained.
+
+%=====================================================================
+\section{The quadrilateralization}\label{sec:cut}
+
+We begin with a fact stated in Section~\ref{subsec:question}: \emph{no hole lies inside another one, and $P$ consists of the points that are inside or on the outer polygon and not inside a hole.} For along a hole $H$ the set $P$ lies on one side of $H$ only.
+So the points of $P$ inside $H$ and those outside $H$, with $H$ itself added to one of the two sets, form two disjoint closed sets. The outer polygon is in the second set; since $P$ is connected, the first one
+is empty, and no other hole lies inside $H$. The points that are inside the outer polygon and neither inside nor on a hole form a connected set without boundary points of $P$. So $P$ contains all of it or nothing. But $P$ has no points inside a hole and, being bounded, none outside the outer polygon; if it contained nothing of this set, it would have no inner points.
+
+Until Section~\ref{sec:limit} we assume that $P$ is in \emph{general
+position}: no two horizontal edges of $P$ have the same height, and no two
+vertical edges lie on the same vertical line. A \emph{quad} is a convex
+quadrilateral; all its angles are less than $180^\circ$. A \emph{diagonal} of $P$ is a segment between two corners of $P$ whose inner points are inner points of $P$.
+
+Direct the boundary of $P$ so that $P$ lies on the left. We call a corner
+\emph{black} if the edge that leaves it is horizontal, and \emph{white} if this
+edge is vertical; so the colors black and white alternate along every boundary
+polygon. A \emph{floor} is a horizontal edge with $P$ above it, a \emph{ceiling}
+is a horizontal edge with $P$ below it. Floors are directed to the right and
+ceilings to the left. Hence the left end of a floor and the right end of a
+ceiling are black, and the other ends are white.
+
+\begin{theorem}[Kahn, Klawe, and Kleitman \cite{KKK83}; Lubiw \cite{Lubiw85}]
+\label{thm:cut}
+$P$ can be cut by diagonals into quads so that every diagonal joins a black and
+a white corner.
+\end{theorem}
+
+The existence of a convex quadrilateralization is the theorem of \cite{KKK83}; the two
+colors are the two types of vertices in Lubiw's proof, see \cite[Section~2.4]{ORourke87}. We give a complete
+proof, because we need the colors and some facts about the quads around a corner. It is a
+variant of known proofs: a horizontal line goes up through $P$, and under every
+interval in which it meets $P$ hangs a chain of slanted edges (Figure~\ref{fig:sweep}); a floor joins two
+chains, and a ceiling cuts quads off the chain below it. Such chains are the stacks of
+Sack's algorithm \cite{Sack84}, which first divides $P$ into vertically monotone pieces, see
+\cite[Section~2.3]{ORourke87}; the step that cuts off one quad is Lubiw's.
+
+\subsection*{Exchanges}
+We call the vertical edges of $P$ \emph{posts}. Every post $E$ has a black end $\bl(E)$ and a
+white end $\wh(E)$ and is directed from $\wh(E)$ to $\bl(E)$. So $P$ lies to the left of a post that is directed
+upwards, and to the right of a post that is directed downwards. We write $x(E)$ for the abscissa of
+$E$; different posts have different abscissas. The height of a point is its ordinate.
+
+A \emph{pairing} is a set of $n/2$ segments, each between a black and a white corner of $P$, such that every corner of $P$ is an end of exactly one of them. The horizontal edges of $P$ form a pairing, and so do the posts. Let $ab$ and $cd$ be two segments of a pairing,
+with $a$ and $c$ black. If $a,b,c,d$ are, in this order and counterclockwise, the corners of a quad, we may replace $ab$ and
+$cd$ by $ad$ and $cb$; the result is a pairing again. We call this an \emph{exchange}, and $abcd$ is its quad.
+\emph{By exchanges we shall go from the horizontal edges to the posts.}
+
+\subsection*{Chains}
+A \emph{chain} $\Gamma=F_0F_1\dots F_k$, $k\ge0$, consists of posts with $x(F_0)<\dots<x(F_k)$ and of the segments
+$e_i$ from $\bl(F_{i-1})$ to $\wh(F_i)$, $i=1,\dots,k$, its \emph{edges}. The ends of the edges are the \emph{corners} of the
+chain; so $\wh(F_0)$ and $\bl(F_k)$ are not among them. We demand:
+\begin{enumerate}
+\item[(M)] any consecutive edges $e_i,\dots,e_j$ have among them a \emph{top edge}: both its ends are higher than all ends of the others; and if it rises to the right, it is $e_j$, if it falls to the right, it is $e_i$.
+\end{enumerate}
+Then every part $F_i\dots F_j$ is a chain, too. Conversely, if one edge has the properties of a top edge among all edges
+$e_1,\dots,e_k$, it is enough to know (M) for the parts before and after it.
+
+\input{figs/fig_sweep}
+
+\begin{lemma}[A ceiling over a chain]\label{lem:cut}
+Let $\Gamma=F_0\dots F_k$ be a chain, and let $s$ be a segment from $\bl(E)$ to $\wh(G)$, where $E$ and $G$ are posts, such that
+\begin{enumerate}
+\item[(a)] both ends of $s$ are higher than all corners of $\Gamma$;
+\item[(b)] $E=F_k$, or $x(E)<x(F_k)$ and $E$ goes up from $\bl(E)$;
+\item[(c)] $G=F_0$, or $x(G)>x(F_0)$ and $G$ goes up from $\wh(G)$;
+\item[(d)] $s$ is horizontal and $x(G)<x(E)$; or $\bl(E)$ is the lower end of $s$ and $E=F_k$; or $\wh(G)$ is the lower end of $s$ and $G=F_0$.
+\end{enumerate}
+If $s$ and the edges of $\Gamma$ belong to a pairing, then exchanges can replace them by posts and the edges of these chains: a
+chain $F_0\dots F_iG$ if $G\ne F_0$, and a chain $EF_j\dots F_k$ if $E\ne F_k$. The corners of these chains are corners of $\Gamma$ or ends of $s$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $k$. The reflection in a vertical line, with black and white exchanged, exchanges $E$ with $G$, (b) with (c), and
+``rises'' with ``falls''; we call this the mirror image.
+
+\step{Let $x(E)=x(G)$.} Then $E=G$, and $s$ is this post. Let $\bl(E)$ be its lower end; the other case is the mirror image. By (d) $E=F_k$.
+As $\wh(G)$ is the upper end of $G$, (c) gives $G=F_0$. So $k=0$, and nothing has to be done.
+
+\step{Let $x(E)<x(G)$.} Then $s$ is not horizontal, by (d). Let $\bl(E)$ be its lower end; the other case is the mirror image. So $E=F_k$, and $G\ne F_0$ because
+$x(F_0)\le x(F_k)<x(G)$. By (a) $s$, which rises to the right, has the properties of a top edge as the last edge of $F_0\dots F_kG$. So this is a chain, and no exchange is needed.
+
+\step{Let $x(G)<x(E)$.} Then $k\ge1$, for $k=0$ would give $x(E)\le x(F_0)\le x(G)$ by (b) and (c). Let $ab$ be the top edge of $\Gamma$, with $a=\bl(F)$ and
+$b=\wh(F')$, where $F,F'$ are neighbors in $\Gamma$, and let $c=\bl(E)$ and $d=\wh(G)$.
+
+\emph{The points $c$ and $d$ lie above the line $ab$.} By (a) they are higher than $a$ and $b$; this is enough if $ab$ is horizontal. If $ab$ rises to the right, it is the last edge, $F'=F_k$, and
+$x(G)<x(E)\le x(F')$ by (b). So $c$ and $d$ are not to the right of $b$, and there the line $ab$ is not higher than $b$. If $ab$ falls, take the mirror image.
+
+\emph{The points $a$ and $b$ lie below the line $cd$.} This is clear if $cd$ is horizontal. If $c$ is its lower end, then $E=F_k$ by (d); so $a$ and $b$ are not to the right of $c$, and there the line $cd$ is
+not lower than $c$. If $d$ is the lower end, take the mirror image.
+
+So neither of the segments $ab$ and $cd$ meets the line through the other one; $ab$ is directed to the right and lies below, $cd$ is directed to the left and lies above. So none of the four points lies in the triangle of the other three, and $a,b,c,d$ are, counterclockwise, the corners
+of a quad. We make this exchange. Now consider the chain $F_0\dots F$ with the segment $ad$ from $\bl(F)$ to $\wh(G)$, and the chain $F'\dots F_k$ with the segment $cb$ from $\bl(E)$ to
+$\wh(F')$. Both satisfy the conditions: (a) holds because $ab$ is the top edge; in the first case (b) and (d) hold because $F$ is the last post and $a$ is the lower end of $ad$, and (c) is the old (c); the second case is the mirror
+image. Both chains have fewer edges than $\Gamma$. By induction the first one leaves posts and, if $G\ne F_0$, a chain $F_0\dots F_iG$, the second one posts and, if $E\ne F_k$, a chain $EF_j\dots F_k$.
+\end{proof}
+
+\subsection*{The sweep}
+Let $t$ be a height at which $P$ has no horizontal edge. The line $y=t$ meets $P$ in disjoint segments, the \emph{intervals} at height $t$. The left end of an interval lies on a post that is directed downwards, the
+right end on one that is directed upwards. By exchanges we construct a pairing $\mathcal M_t$ with two properties:
+\begin{enumerate}
+\item[(C1)] every interval at height $t$ has a chain whose first post is at the left end of the interval and whose last post is at the right end; all corners of the chain are lower than $t$;
+\item[(C2)] $\mathcal M_t$ consists of the horizontal edges of $P$ that are higher than $t$, the edges of all these chains, and posts.
+\end{enumerate}
+The posts of a chain have their abscissas in its interval; so chains of different intervals have no post in common. Below $P$ there are no intervals, and $\mathcal M_t$ is the set of the horizontal edges. Let $t$ grow. Nothing has to be
+done until $t$ passes the height of a horizontal edge $s$ of $P$. Let $s$ run from $\bl(E)$ to $\wh(G)$. No other horizontal edge has this height, so $E$ and $G$ are the only posts that end there, and the intervals that do not touch $s$ keep their chains.
+
+\emph{Let $s$ be a floor}, so $x(E)<x(G)$. If $E$ goes down from $\bl(E)$, it is directed upwards; so just below $s$ it is at the right end of an interval, and this interval has a chain $\Gamma_1$ with the last post $E$. If $E$ goes up, let $\Gamma_1$ be the
+single post $E$. In the same way let $\Gamma_2$ be the chain of the interval that begins at $G$, or the single post $G$. Just above $s$ there is one interval in place of these; it begins at the first post of $\Gamma_1$ and ends at the last post of
+$\Gamma_2$. Its chain is $\Gamma_1$, $s$, $\Gamma_2$; here $s$ is the top edge, because it is horizontal and higher than all other corners.
+
+\emph{Let $s$ be a ceiling}, so $x(G)<x(E)$. The points just below $s$ lie in one interval; let $\Gamma=F_0\dots F_k$ be its chain. If $E$ goes down from $\bl(E)$, it is directed upwards and is the right end of this interval, so $E=F_k$. If $E$ goes up, then $P$ is
+on its right; so the interval goes on to the right of $E$, that is, $x(E)<x(F_k)$, and just above $s$ there is an interval from $E$ to $F_k$. In the same way $G=F_0$, or $G$ goes up, $x(F_0)<x(G)$, and just above $s$ there is an interval from $F_0$
+to $G$. So (a) to (d) hold, and Lemma~\ref{lem:cut} gives exactly the chains that are needed.
+
+Above $P$ there are no intervals. So the last pairing consists of the $n/2$ posts.
+
+\subsection*{The quads cut up \texorpdfstring{$P$}{P}}
+Let $z$ be a point that is not on a line through two corners of $P$ and not on a vertical line through a corner; such points are dense. For a segment $pq$ between two corners, directed from $p$ to $q$, let $\nu(pq)=1$ if it passes below $z$ and is directed to the
+right, $\nu(pq)=-1$ if it passes below $z$ and is directed to the left, and $\nu(pq)=0$ otherwise. So $\nu(qp)=-\nu(pq)$. We direct the segments of a pairing from black to white.
+
+The sum of $\nu$ over the horizontal edges of $P$ is $1$ if $z\in P$, and $0$ if not; for on the vertical line through $z$, from below, floors and ceilings follow each other in turn, a floor first. For the quad $abcd$ of an exchange the sum
+\[
+\nu(ab)+\nu(bc)+\nu(cd)+\nu(da)=\bigl(\nu(ab)+\nu(cd)\bigr)-\bigl(\nu(ad)+\nu(cb)\bigr)
+\]
+is $1$ if $z$ is in the quad, and $0$ if not, for the same reason. The right side is the sum of $\nu$ over the pairing before the exchange minus the sum after it. At the end the sum is $0$, because posts are vertical. We add over all exchanges:
+\begin{equation}\label{eq:cover}
+\text{$z$ lies in exactly one quad if $z\in P$, and in no quad if $z\notin P$.}
+\end{equation}
+So the quads do not overlap. As $P$ is closed and the closure of its interior, every quad lies in $P$, and together they are all of $P$.
+
+\subsection*{Links and fans}
+Quads that have a side $s$ in common lie on different sides of $s$, because they do not overlap. So there are at most two of them, and at most one if $s$ is an edge of $P$. On the other hand, every exchange that brings $s$ into the pairing or takes it out gives a quad with the side $s$, and
+different exchanges give different quads. An edge of $P$ is in exactly one of the first and the last pairing, so it is brought in or taken out at least once; hence \emph{each edge of $P$ is a side of exactly one quad.} Any other side of a quad is in neither of these two pairings, so it is brought in once and taken out once: it is a side
+of exactly two quads. We call it a \emph{link}.
+
+Let $z$ be an inner point of a side $s$. If $s$ is a link, its two quads fill a neighborhood of $z$; if $s$ is an edge of $P$, its quad fills the part of a neighborhood that is in $P$. So no other quad contains $z$, and in the first case $z$ is an inner point of $P$. Hence the
+links are diagonals of $P$, and no corner of $P$ lies inside a side of a quad. A corner of $P$ is not an inner point of a quad either, because the quads lie in $P$. So a quad that contains a corner $v$ of $P$ has $v$ as one of its corners. The quads at $v$ fill the angle of $P$ at $v$, and two sides at $v$ with the same direction are equal, since otherwise an end of the one would lie inside the other. So the quads at $v$ form a \emph{fan} $Q_1,\dots,Q_m$: the quads $Q_i$ and $Q_{i+1}$ have a side at $v$ in
+common, a link, and the outer sides of $Q_1$ and $Q_m$ at $v$ are edges of $P$. The sides of a quad that are edges of $P$ are called its \emph{walls}.
+
+By construction every link joins a black and a white corner, and around every quad the corners are black and white in turn. This proves Theorem~\ref{thm:cut}.\qed
+
+\subsection*{Counting}
+The \emph{dual graph} has the quads as nodes and the links as edges. \emph{It is connected.} Otherwise $P$ would be the union of two non-empty closed sets, each made of quads, with no link between them. As $P$ is connected, they would have a common point; by what we have seen this could only be a corner of $P$, but the
+quads of a fan are joined by links. The angles of the outer polygon with $m$ corners have the sum $180^\circ(m-2)$, and a hole with $m$ corners contributes $360^\circ m-180^\circ(m-2)$ to the angles of $P$. So the angles of $P$ have the sum $180^\circ(n+2h-2)$. By the fans the angles of the quads add up to the same sum, so there are $q=n/2+h-1$ quads. If there
+are $\ell$ links, then $4q=n+2\ell$, and hence
+\begin{equation}\label{eq:holes}
+\ell-q+1=h .
+\end{equation}
+So $h$ is the number of independent cycles of the dual graph.
+%=====================================================================
+\section{Regions of the dual graph}\label{sec:regions}
+
+After this section the angles of $P$ are not used any more. A quad is \emph{straight} if
+it has exactly two links and these are opposite sides. \emph{The two walls of a
+straight quad are parallel.} For let $v_1,v_2,v_3,v_4$ be its corners in
+counterclockwise order and $v_1v_2$, $v_3v_4$ its walls; these are the edges of
+$P$ that leave $v_1$ and $v_3$, and $v_1$ and $v_3$ have the same color. So the two
+angles of a straight quad at each of its links have the sum $180^\circ$.
+
+A \emph{region} is a maximal set of quads that are not straight and are connected
+by links between them. A side of a quad of a region $K$ that is linked to a straight quad is an \emph{exit} of $K$. A \emph{four-way} is a quad with four links. For a link $e$
+of a quad $Q$ let $\beyond_Q(e)$ be the sum of the angles, at the two ends of $e$,
+of all quads that are separated from $Q$ by $e$ in the fans at these ends. In other words, stand in $Q$ and look out through the side $e$: then
+$\beyond_Q(e)$ is the part of the angles of $P$ at the two ends of $e$ that lies behind $e$. If a straight quad follows behind $e$, this is $180^\circ$, because its walls are parallel. The load measures the difference from this case: the
+\emph{load} of $Q$ at $e$ is
+\[
+\load_Q(e)=\bigl(\beyond_Q(e)-180^\circ\bigr)/180^\circ .
+\]
+
+\begin{lemma}\label{lem:loads}
+Let $P$ have more than one quad, let $Q$ be a quad that is not straight, and let
+$c(Q)$ be the number of corners of $Q$ that are $90^\circ$-corners of $P$ and ends
+of a link.
+\begin{enumerate}
+\item[(i)] The loads of $Q$ at its links have the sum $1-c(Q)$, and the sum
+$-c(Q)$ if $Q$ is a four-way. If $e$ leads from $Q$ to a straight quad, then
+$\load_Q(e)=0$.
+\item[(ii)] If $e$ joins $Q$ and $Q'$, then $\load_Q(e)+\load_{Q'}(e)$ is $1$ minus
+the number of ends of $e$ that are $90^\circ$-corners of $P$.
+\item[(iii)] If a region $K$ has $k$ quads, $\ell$ links inside, $w$ four-ways and
+$u$ corners that are $90^\circ$-corners of $P$ and ends of a link, then
+\begin{equation}\label{eq:region}
+(\ell-k+1)+w+u=1 .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The full angles of $P$ at the four corners of $Q$ have the sum $360^\circ$
+plus the sum of $\beyond_Q(e)$ over the links $e$ of $Q$. Let $Q$ have $j$ links. A
+$90^\circ$-corner that is not the end of a link lies between two walls of $Q$; and
+two neighboring walls of $Q$ always meet at such a corner, because an angle of $Q$
+is less than $180^\circ$. So for $j=1,2,3,4$ there are $2,1,0,0$ such corners (for
+$j=2$ the links are neighbors), that is, $3-j$ for $j\le3$ and $4-j$ for $j=4$.
+Hence the full angles have the sum $4\cdot270^\circ-180^\circ(3-j+c(Q))$ or, for a
+four-way, $4\cdot270^\circ-180^\circ c(Q)$. Subtract $360^\circ$ and
+$180^\circ j$ and divide by $180^\circ$. For the second part, a straight quad has a
+wall at each corner, so it is the last quad of the fans beyond $e$, and its two
+angles at $e$ have the sum $180^\circ$.
+
+(ii) The two sums of angles add up to the full angles at the ends of $e$, that is,
+to $540^\circ$, $360^\circ$ or $180^\circ$. Subtract $360^\circ$ and divide by
+$180^\circ$.
+
+(iii) Add (i) over the quads of $K$. The exits to straight quads contribute $0$,
+and every link inside $K$ contributes the amount in (ii). Hence
+\[
+\ell-\sum_{e}(\text{number of $90^\circ$-ends of }e)=k-w-\sum_{Q}c(Q),
+\]
+where $e$ runs over the links inside $K$ and $Q$ over the quads of $K$. At a corner
+$v$ the straight quads are the first or the last in the fan, so the quads of $K$
+at $v$ are consecutive; if there are $m$ of them, $m-1$ links inside $K$ end at
+$v$. So the two sums differ by $1$ for every corner counted in $u$, and
+$\ell=k-w-u$.
+\end{proof}
+
+For polygons without holes, loads are similar to the charges of O'Rourke \cite[Section~3.3]{ORourke87}. We have not found \eqref{eq:region} in the literature.
+
+\begin{proposition}\label{prop:regions}
+Every region $K$ of the dual graph of $P$ is of one of two kinds:
+\begin{enumerate}
+\item[\kT] the links inside $K$ form a tree on its quads, and at most one of the
+quads is a four-way;
+\item[\kR] the links inside $K$ form exactly one cycle, no quad of $K$ is a
+four-way, and the cycle passes straight through at least four quads of $K$, that
+is, it enters and leaves them through opposite sides.
+\end{enumerate}
+\end{proposition}
+
+\input{figs/fig_regions}
+
+\begin{proof}
+Figure~\ref{fig:regions} shows examples. If $P$ is a single quad, we have \kT.
+Otherwise use \eqref{eq:region}. If $\ell-k+1=0$, we have \kT. If not, then
+$\ell-k+1=1$ and $w=u=0$. We call the only cycle the \emph{ring}. Let $e$ be a link
+of a quad $Q$ of the ring that is not a link of the ring; it lies inside $K$ or is an
+exit to a straight quad. We claim that $\load_Q(e)=0$, \emph{so that the angles
+beyond $e$ have the sum $180^\circ$.} For an exit this is
+Lemma~\ref{lem:loads}(i). Otherwise $K$ falls into two parts without $e$, and the
+part beyond $e$ is a tree. Go from its outermost quads toward $e$: each of its
+quads has the load $0$ at all links except the one that leads toward $e$, so it has
+the load $1$ there by Lemma~\ref{lem:loads}(i), and the quad on the other side of
+this link has the load $0$ there by Lemma~\ref{lem:loads}(ii).
+
+At a corner $v$ the quads of $K$ are consecutive in the fan, hence so are those of
+the ring, and neighbors among them are joined at $v$ by a link of the ring;
+otherwise $K$ would have a second cycle. For the same reason a side of a ring quad
+that is not a link of the ring belongs to no other ring quad. So the ring quads form
+an annulus bounded by two disjoint simple polygons, one inside the other. Let $I$ be
+the inner one, and let $m$ be the number of its corners; here we count all corners
+of ring quads on it, also those where $I$ has the angle $180^\circ$. Its $m$ sides are
+$W$ walls and $p$ links that leave the ring to the inside. At a corner $v$ of $I$ the
+angle of the ring is the full angle at $v$ minus the angles beyond the links of $I$
+at $v$. If the two sides of $I$ at $v$ are walls of one ring quad, this quad has two links and turns there, and the full angle is the angle of this quad, so it is $90^\circ$; let there be $s$ of these
+corners. At every other corner $v$ of $I$ a link ends, and since $u=0$ the full angle is $270^\circ$. So
+the angles of the ring at the corners of $I$ have the sum
+$270^\circ m-180^\circ s-180^\circ p$. The inner angles of $I$ have the sum
+\[
+180^\circ(m-2)=360^\circ m-(270^\circ m-180^\circ s-180^\circ p).
+\]
+This gives $m=2s+2p+4$, and with $m=W+p$
+\begin{equation}\label{eq:ring}
+W-2s-p=4 .
+\end{equation}
+Consider the contribution of each ring quad to the left side of \eqref{eq:ring}. A
+ring quad where the cycle turns has both its other sides on the same side of the
+ring. If it has two links, it contributes two walls and one to $s$, or nothing; if it
+has three links, it contributes one wall and one link, or nothing. So its contribution
+is $0$. A ring quad that is passed straight is not a straight quad, so it has three
+links, its wall on one side of the ring and its third link on the other. It
+contributes $1$ if the wall is inside, and $-1$ if the third link is inside. So at
+least four quads are passed straight.
+\end{proof}
+
+For a polygon with one hole, the statement that at least four quads are passed
+straight is \cite[Lemma~5.8]{ORourke87}.
+%=====================================================================
+\section{Colorings and breaks}\label{sec:breaks}
+
+\subsection*{Complexes}
+From now on only the combinatorial structure matters. A \emph{complex} is a finite
+set of quads in the plane, some of whose sides are glued in pairs, called
+\emph{links}, such that one can go from every quad to every other one over links (a common corner is not enough); the corners of every quad are black and white in turn, and links join
+black ends to black ends, where the \emph{black end} of a side is its end at a black
+corner. Here \emph{quads in the plane} are discs with four marked corners, with
+disjoint interiors and oriented as drawn; they need not be convex. For a complex $S$
+put
+\[
+h(S)=(\text{number of links})-(\text{number of quads})+1 ,
+\]
+the number of independent cycles of its dual graph. Straight quads, four-ways and
+regions are defined as in Section~\ref{sec:regions}, by the links alone.
+
+Let $\cC$ be the class of all complexes in which every region is of kind
+\begin{enumerate}
+\item[\kT] a tree with at most one four-way, or
+\item[\kR] with exactly one cycle, without a four-way, and with at least \emph{three}
+quads that are passed straight by this cycle (this is all that we need).
+\end{enumerate}
+By Theorem~\ref{thm:cut}, \eqref{eq:holes} and Proposition~\ref{prop:regions} the quads
+of $P$ form a complex in $\cC$ with $h(S)=h$.
+
+\subsection*{Colorings}
+The four colors are the elements of $\FF_2^2$, the plane over the field with two
+elements. A \emph{coloring} of a complex gives to every side of every quad two
+different colors, one at each of its two ends, such that the two sides of a link
+have the same colors at the same ends, and such that all four colors occur at the
+corners of every quad. At a corner of a quad two of its sides meet; if they have
+different colors there, we call this a \emph{break}. So a quad without breaks has one
+color at each corner, and these four colors are different.
+
+\begin{theorem}\label{thm:breaks}
+Every complex $S$ in $\cC$ has a coloring with at most $h(S)$ breaks.
+\end{theorem}
+
+\begin{proof}[Theorem~\ref{thm:breaks} implies Theorem~\ref{thm:main} for polygons in
+general position]
+Take such a coloring of the complex of $P$. For a corner $v$ of $P$ let $L(v)$ be the
+set of all colors given to $v$ by sides of quads. Go through the fan at $v$: the sides
+at $v$ come in a row, two neighboring sides of one quad, then the two copies of a link,
+and so on. The color at $v$ changes only at breaks. So $|L(v)|-1$ is at most the number
+of breaks at $v$, and the sum of $|L(v)|$ over all corners is at most $n+h$. Hence one of
+the four colors lies in at most $\floor{(n+h)/4}$ of the sets $L(v)$. Put guards at
+these corners. Every quad has a corner with this color, and a convex quad is seen from
+each of its corners.
+\end{proof}
+
+Figure~\ref{fig:room} in the introduction shows such a coloring. The proof of
+Theorem~\ref{thm:breaks} is an \emph{induction on the number of quads}. If $S$ has no
+region, all quads are straight, $S$ is a ring of straight quads, and $h(S)=1$; such a
+ring has even a coloring without breaks, see \eqref{eq:straightring}.
+%=====================================================================
+\section{Taking out a region}\label{sec:induction}
+
+\subsection*{Signed pairs}
+There are six pairs of colors. The pair $\{x,y\}$ has the \emph{axis} $x+y$. There are three axes, one for each non-zero vector of $\FF_2^2$, and two pairs with every axis, each the complement of the other. It helps to see them in space. Let the four
+colors be the corners of a regular tetrahedron with the center $0$, and represent a pair by the unit vector that points from $0$ to the middle of the edge between its two colors. Complementary pairs belong to opposite edges, so they become opposite vectors, and the
+three lines through the middles of opposite edges, the axes, are perpendicular to each other. So we may identify the six pairs with the vectors $\pm e_1,\pm e_2,\pm e_3$ of three-dimensional space; $\ip{\cdot}{\cdot}$ denotes the scalar product. It is $1$ for equal pairs, $-1$ for
+complementary pairs, and $0$ for two pairs with exactly one common color. The $24$ permutations of the colors are the symmetries of the tetrahedron, so they act on the pairs as orthogonal matrices.
+
+A side of a quad is \emph{even} if its first end, counterclockwise around the quad, is
+black, otherwise \emph{odd}. Links join even sides to odd ones. Opposite sides of a quad
+are both even or both odd. The \emph{signed pair} of a side is its pair, as a vector, if
+the side is even, and minus its pair if the side is odd. Therefore:
+\begin{gather}
+\text{the two sides of a link have opposite signed pairs;}\label{eq:linksign}\\
+\begin{minipage}{0.82\textwidth}\centering
+in a quad without breaks opposite sides have opposite signed pairs, and
+neighboring sides have different axes.
+\end{minipage}\label{eq:quadsign}
+\end{gather}
+
+\begin{lemma}[Corridors]\label{lem:corridor}
+Let a row of $m\ge1$ straight quads join a side $p$ of a quad to a side $p'$ of a
+quad, and let the signed pairs $g$ of $p$ and $g'$ of $p'$ be given. Then the row can be
+colored with $1+\ip{g}{g'}$ breaks, and never with fewer.
+\end{lemma}
+
+\input{figs/fig_corridor}
+
+\begin{proof}
+Let $m=1$. The sides of the straight quad at $p$ and $p'$ have the same parity and the
+signed pairs $-g$ and $-g'$; so if $A$ and $A'$ are their pairs, then
+$\ip{A}{A'}=\ip{g}{g'}$. Every corner of the quad lies on exactly one of these two sides
+and on exactly one wall. The $4-|A\cup A'|=1+\ip{A}{A'}$ missing colors must be given by
+the walls, each at another corner, and each makes a break there. \emph{This number is
+enough.} Let the corners be $1,2,3,4$, with the colors $x_1,x_2$ on the one link and
+$x_3,x_4$ on the other; the walls are $23$ and $41$. If $A$ and $A'$ are complementary, give
+$(x_2,x_3)$ to the wall $23$ and $(x_4,x_1)$ to the wall $41$. If they have one color in
+common, one color $u$ is missing, and $x_2=x_3$ and $x_4=x_1$ are not both true. Let $x_4$
+differ from $x_1$, the other case being alike; give $(u,x_3)$ to $23$ and $(x_4,x_1)$ to
+$41$. If $A=A'$, give $(u,x_3)$ to $23$ and $(x_4,u')$ to $41$ with the two missing colors
+$u,u'$.
+
+Let $m>1$. By \eqref{eq:linksign} and \eqref{eq:quadsign} the first $m-1$ quads can be
+colored without breaks, and the pair that arrives at the last quad looks as if this quad
+were glued to $p$ directly; so $1+\ip{g}{g'}$ breaks are enough. For the lower bound let $f$
+be the signed pair of the side of the last quad toward the other quads. The first $m-1$ quads
+join $p$ to this side, and the last quad joins a side with the signed pair $-f$ to $p'$. So
+by induction there are at least
+\[
+\bigl(1+\ip{g}{f}\bigr)+\bigl(1-\ip{f}{g'}\bigr)=2+\ip{f}{g-g'}
+\]
+breaks. This is $2$ if $g=g'$, at least $0$ if $g'=-g$, and at least $1$ if the axes of $g$
+and $g'$ differ.
+\end{proof}
+
+So a corridor costs $0$, $1$ or $2$ breaks (Figure~\ref{fig:corridor}). We also note:
+\begin{equation}\label{eq:straightring}
+\text{a ring of straight quads has a coloring without breaks.}
+\end{equation}
+For in such a ring even and odd sides alternate, so the number of quads is even. The walls form the two boundary curves of the ring, and each quad has one wall on either curve; so both curves have an even number of
+corners. Take two of the colors in turn along the one curve and the other two in turn along the other.
+
+\subsection*{Exits, corridors, blocks}
+Let $K$ be a region of a complex $S$. From every exit of $K$, that is, from every side that is
+linked to a straight quad, a \emph{corridor} starts, a maximal row of straight
+quads; it ends at an exit of a region, perhaps of $K$ itself. Take away $K$ and all corridors
+that have an end at $K$. The rest consists of connected complexes $S_1,\dots,S_r$. Let $B_i$ be
+the set of the exits of $K$ whose corridors lead to $S_i$. Every corridor from $K$ to $K$ gives a
+set $\{p,p'\}$ of two exits. We call these sets the \emph{blocks}; they form a partition of the
+exits of $K$. Counting links and quads we get
+\begin{equation}\label{eq:count}
+h(S)=h(K)+(\text{number of corridors from $K$ to $K$})+\sum_{i=1}^r\bigl(h(S_i)+|B_i|-1\bigr).
+\end{equation}
+
+Color $K$, as a complex of its own. Then every exit $p$ gets a signed pair $g_p$. We say that a
+block $B$ is \emph{good} if
+\begin{enumerate}
+\item[\al] some axis occurs an odd number of times among the $g_p$, $p\in B$, or
+\item[\be] some axis occurs exactly twice in $B$, and with opposite signed pairs.
+\end{enumerate}
+Blocks of odd size are always good.
+
+\begin{lemma}\label{lem:takeout}
+Let $S$ be in $\cC$, and suppose that Theorem~\ref{thm:breaks} holds for all complexes in $\cC$
+with fewer quads than $S$. If a region $K$ of $S$ has a coloring with $c$ breaks in which all
+blocks are good, then $S$ has a coloring with at most $h(S)-h(K)+c$ breaks.
+\end{lemma}
+
+\begin{proof}
+For an exit $p$ in a block $B_i$ let $\tilde p$ be the other end of the corridor of $p$, a side of a
+quad of $S_i$.
+
+\step{The smaller complexes are in $\cC$.} We need this for each $S_i$, and for each complex $S_i^+$
+made from $S_i$ by joining two sides $\tilde p$, $\tilde p'$ by a new row of one or two straight
+quads. (The row can be drawn along the old corridors and $K$, so $S_i^+$ lies in the plane.) A side of
+a quad of $S_i$ that is linked in $S_i^+$ is linked in $S$, perhaps to another quad; and a straight quad of
+$S$ keeps both its links or is taken away. So a quad of $S_i$ that is not straight in $S_i^+$ is not
+straight in $S$. The quads of the new row are straight. Hence every region of $S_i^+$ or $S_i$ is a
+connected part of a region of $S$, joined by links of $S$. A connected part of a region of kind \kT{} is
+of kind \kT. A connected part of a region of kind \kR{} is a tree without four-ways, or it contains the
+whole cycle; in the second case the quads that are passed straight by the cycle still have three links, because with only two they would be straight and would not be in a region;
+so the part is of kind \kR. Finally $S_i^+$ has fewer quads than $S$, because each of the two corridors has at
+least one quad and $K$ has at least one.
+
+\step{Corridors from $K$ to $K$.} By Lemma~\ref{lem:corridor} such a corridor costs
+$1+\ip{g_p}{g_{p'}}$ breaks. This is at most $1$, because $\{p,p'\}$ is good.
+
+\step{The parts.} Let $R=S_i$ and $B=B_i$. Color $R$, let $y_p$ be the signed pair of $\tilde p$, and
+apply a permutation $\sigma$ of the four colors to $R$. By Lemma~\ref{lem:corridor} the corridors of $B$
+cost $|B|+w(\sigma)$ breaks, where
+\[
+w(\sigma)=\sum_{p\in B}\ip{g_p}{\sigma y_p}.
+\]
+The mean of $w$ over the $24$ permutations is $0$, since $\sigma y_p$ and its complement occur equally
+often. We show that \emph{$R$ and the corridors of $B$ together can be colored with at most
+$h(R)+|B|-1$ breaks.}
+
+Let $B$ be good by \al. Color $R$ with at most $h(R)$ breaks. It is enough to find $\sigma$ with
+$w(\sigma)\ne0$; then some permutation has $w\le-1$, because the mean is $0$ and the values are integers. Let the axis $a$ occur an
+odd number of times among the $g_p$, and let $D$ be the set of these $p$. Let $\pi$ be the permutation
+$x\mapsto x+a$ of the colors. It fixes the two pairs with the axis $a$ and exchanges the two pairs with any
+other axis. So
+\[
+w(\sigma)+w(\pi\sigma)=2\sum_{p\in D}\ip{g_p}{\sigma y_p}.
+\]
+As $|D|$ is odd, some axis $j$ occurs an odd number of times among the $y_p$ with $p\in D$. Choose $\sigma$ so that
+it maps the axis $j$ to $a$. Then an odd number of terms of the last sum are $\pm1$ and the others are $0$. So
+the sum is not $0$, and $w(\sigma)$ and $w(\pi\sigma)$ are not both $0$.
+
+Let $B$ be good by \be, and let the axis $a$ occur exactly at $p$ and $p'$, with $g_{p'}=-g_p$. Let
+$R^+$ be $R$ with a new row between $\tilde p$ and $\tilde p'$, of one straight quad if these sides are both even or both odd,
+otherwise of two, so that links join even to odd sides. Then $h(R^+)=h(R)+1$, and $R^+$ has a coloring
+with at most $h(R)+1$ breaks. Use it on $R$. Put $k=\ip{y_p}{y_{p'}}$. The new row has at least $1+k$ breaks by
+Lemma~\ref{lem:corridor}, so $R$ has at most $h(R)-k$. It remains to find $\sigma$ with $w(\sigma)\le k-1$. Choose
+$\sigma$ with $\sigma y_p=-g_p$; then $\pi\sigma$, with $\pi$ as above, does the same. The terms of $p$ and $p'$ are
+$-1$ and
+\[
+\ip{-g_p}{\sigma y_{p'}}=\ip{\sigma y_p}{\sigma y_{p'}}=k ,
+\]
+for $\sigma$ and also for $\pi\sigma$. The terms of the other exits change their signs between $\sigma$ and
+$\pi\sigma$, since their $g$ has another axis than $a$. So for one of the two permutations they have a sum
+$\le0$, and $w\le k-1$. (The sides $\tilde p$ and $\tilde p'$ may belong to the same quad, and $R^+$ may be a
+ring of straight quads; nothing changes.)
+
+\step{Sum.} The parts are permuted independently of each other. By \eqref{eq:count} the total number of breaks is at
+most
+\[
+c+(\text{number of corridors from $K$ to $K$})+\sum_i\bigl(h(S_i)+|B_i|-1\bigr)=c+h(S)-h(K).\qedhere
+\]
+\end{proof}
+
+So Theorem~\ref{thm:breaks} follows by induction from two statements about \emph{one} region.
+
+\begin{proposition}\label{prop:T}
+Let $K$ be a region of kind \kT{} of a complex in the plane, with blocks as above. Then $K$ has a coloring
+without breaks in which all blocks are good.
+\end{proposition}
+
+\begin{proposition}\label{prop:R}
+Let $K$ be a region of kind \kR, with blocks as above. Then $K$ has a coloring with at most one
+break in which all blocks are good.
+\end{proposition}
+
+Indeed $h(K)=0$ in Proposition~\ref{prop:T} and $h(K)=1$ in Proposition~\ref{prop:R}, so
+Lemma~\ref{lem:takeout} gives at most $h(S)$ breaks in both cases.
+
+About the plane we shall use only this: \emph{for a region of kind \kT{} the blocks do not cross}, that is,
+there are no exits $p_1,p_2$ in one block and $q_1,q_2$ in another that follow each other in the order
+$p_1,q_1,p_2,q_2$ around $K$. To see this, draw the dual graph of $S$ in the plane, with a point in every quad and, for every link, a curve that joins the points of its two quads and crosses this link and no other side.
+The dual tree of $K$, with a half-edge for each exit, has a small neighborhood that is a disc. To every block belongs a connected set outside this disc: the drawing of its corridors, together with that of $S_i$ if the block is $B_i$.
+These sets are pairwise disjoint (the quads themselves may have corners in common). So $p_1$ and $p_2$ are joined in one of them and $q_1$ and $q_2$ in another one, which is impossible if they follow each other as above. When we speak
+below of a curve through the part of $S$ that belongs to a block, we mean a curve in this set. For regions of kind \kR{} nothing about the plane is used.
+%=====================================================================
+\section{Tracks}\label{sec:tracks}
+
+From now on $K$ is one region, with its blocks. Its sides are links inside $K$, exits, or \emph{closed}
+sides, that is, sides without a link. Every quad of $K$ has a closed side, except the four-way. Table~\ref{tab:notation} collects the notation of this section and of Section~\ref{sec:ring}.
+
+\begin{table}[t]
+\caption{Notation for tracks.}\label{tab:notation}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.77\textwidth}@{}}
+\hline
+$G$, $G[U]$ & crossing graph: the nodes are the tracks, the edges are the quads; its part on the set $U$ of tracks\\
+$\supp(B)$, $\full(B)$ & the tracks with exactly one end in the block $B$; with both ends in $B$\\
+fair on $U$ & (F1) to (F3) hold for $U$\\
+$k_U(t)$ & number of conditions on the track $t$ in $U$\\
+$w_U(t)$ & number of tracks of $U$ that cross $t$ plus number of open ends of $t$; $k_U(t)\le w_U(t)$\\
+served in $U$ & an open end of $t$ in a block $B$ of even size with $t\in\supp(B)\subseteq U$\\
+sealed & (a) to (c) in Section~\ref{sec:tracks}: the tracks outside can be given axes afterwards\\
+\hline
+$\ell_i$; $\ell_i^-,\ell_i^+$ & link by which the ring leaves the T-quad $Q_i$; its two sides, the cut ends\\
+$K_i$, $G_i$ & $K$ without the link $\ell_i$; its crossing graph. \emph{At level $i$} means: for $K_i$\\
+$c_i$; $c_i',c_i''$ & the track of $K$ that contains $\ell_i$; its two parts in $K_i$\\
+$r_i$; arm of $Q_i$ & the track that crosses the ring at $Q_i$; the tracks on or behind the third side of $Q_i$\\
+$Z_i$ & a smallest set of tracks of $K_i$ without a fair assignment\\
+loss of $Y$ in $W$ & the sum of $w_W(t)-k_W(t)$ over $t\in Y$\\
+loose in $W$ & a closed end of a track of $W$ at a quad whose other track is not in $W$\\
+hinge of $Y$ in $W$ & a crossing of $Y$ and $W\setminus Y$ where only the track of $W\setminus Y$ has a closed end\\
+\hline
+\end{tabular}
+\end{table}
+
+Start at a side of $K$ and go straight on, through the quad to the opposite side, over the link there, and so
+on, in both directions. The sides passed form a \emph{track} (an S-path in \cite{HK93}). A track is closed in itself, or it has two ends,
+each of which is an exit (an \emph{open} end) or a closed side (a \emph{closed} end); see
+Figure~\ref{fig:tracks}. At every quad two tracks \emph{cross}; perhaps a track crosses itself. A closed side of the
+quad is an end of one of them. The \emph{crossing graph} $G$ has the tracks as nodes and the quads as edges.
+
+\input{figs/fig_tracks}
+
+If $K$ is a tree with $k$ quads, there are $4k-2(k-1)=2k+2$ ends, so there are $k+1$ tracks. Since $G$ is connected
+and has $k$ edges, \emph{$G$ is a tree}. In particular two tracks cross at most once, and no track crosses itself.
+\emph{From now on, up to the end of Section~\ref{sec:tree}, $K$ is a tree.} In Section~\ref{sec:ring} a region with a cycle will be opened at a link; then it is a tree, too.
+
+\subsection*{Axes of tracks}
+In a coloring without breaks the axis is constant along a track, and two crossing tracks have different axes, by
+\eqref{eq:quadsign}. An \emph{assignment} $\varphi$ on a set of tracks gives each of them one of the three axes.
+Conversely, \emph{every assignment on all tracks that gives different axes to crossing tracks comes
+from a coloring without breaks, and the pair of one side can be prescribed, with the right axis.} For at a quad with the
+colors $x,y$ at the ends of one side, the other two corners get $y+d$ and $x+d$, where $d$ is the axis of the crossing
+track, $d\ne x+y$; go on from quad to quad through the tree. (This is the simplest case of \cite[Theorem~2]{NNO16}.) We note:
+\begin{equation}\label{eq:ends}
+\begin{minipage}{0.86\textwidth}
+Go along a track whose quads are without breaks. All sides by which it leaves its quads have the same signed pair, and
+its two ends have opposite signed pairs.
+\end{minipage}
+\end{equation}
+This follows from \eqref{eq:linksign} and \eqref{eq:quadsign}.
+
+For a block $B$ let $\supp(B)$ be the set of the tracks with exactly one end in $B$, and $\full(B)$ the set of the tracks
+with both ends in $B$. If $|B|$ is even, so is $|\supp(B)|$. In a coloring that comes from an assignment, a block $B$ is good if
+$|B|$ is odd, or
+\begin{gather}
+\text{some axis occurs an odd number of times on $\supp(B)$, or}\label{eq:goodalpha}\\
+\text{some axis occurs on exactly one track of $\full(B)$ and on no track of $\supp(B)$.}\label{eq:goodbeta}
+\end{gather}
+In the first case \al{} holds, in the second \be, by \eqref{eq:ends}.
+
+\subsection*{Assigning one axis after the other}
+Let $U$ be a set of tracks. An assignment on $U$ is \emph{fair on $U$} if
+\begin{enumerate}
+\item[(F1)] crossing tracks of $U$ have different axes;
+\item[(F2)] every block $B$ of even size with $\supp(B)$ not empty and contained in $U$ satisfies \eqref{eq:goodalpha};
+\item[(F3)] for every block $B$ with $\supp(B)$ empty and $\full(B)\cap U$ not empty, some axis occurs on exactly one track of
+$\full(B)\cap U$.
+\end{enumerate}
+A fair assignment on the set of all tracks makes all blocks good.
+
+\emph{Example.} Go around the region of Figure~\ref{fig:tracks} counterclockwise, beginning at the upper end of $t_1$. The exits are ends of $t_1,t_3,t_4,t_5,t_6,t_2,t_4,t_1$, in this order. Let the first two of them form a block, the next four, and the last two.
+The supports are $\{t_1,t_3\}$, $\{t_2,t_4,t_5,t_6\}$ and $\{t_1,t_4\}$, and no $\full(B)$ contains a track. Give the first axis to $t_1,t_5,t_6$, the second to $t_3,t_4$ and the third to $t_2$. Tracks that cross have different axes, and on each support some axis occurs an odd number of times. So
+this assignment is fair.
+
+If (F2) is not demanded for certain blocks, we say \emph{fair except
+for these blocks}. A block whose support is not contained in $U$ puts no condition on $U$; the last track of its support will take
+care of it.
+
+For $t\in U$ let $k_U(t)$ be the sum of
+\begin{itemize}
+\item the number of tracks of $U$ that cross $t$,
+\item the number of blocks $B$ of even size with $t\in\supp(B)\subseteq U$, and
+\item $1$ if $t\in\full(B)$ for a block $B$ with empty support.
+\end{itemize}
+Let $w_U(t)$ be the number of tracks of $U$ that cross $t$ plus the number of open ends of $t$. An open end of $t$ is
+\emph{served in $U$} if it lies in a block $B$ of even size with $t\in\supp(B)\subseteq U$. Clearly
+\begin{gather}
+k_U(t)\le w_U(t),\text{ and if they are equal, every open end of $t$ is served in $U$;}\label{eq:kw}\\
+\text{if $t\in\full(B)$ and $\supp(B)$ is not empty, then $k_U(t)\le w_U(t)-2$.}\label{eq:kwfull}
+\end{gather}
+
+\begin{lemma}\label{lem:greedy}
+If $k_U(t)\le2$, then every assignment on $U\setminus\{t\}$ that is fair, except for some blocks, extends to an assignment on $U$
+that is fair, except for the same blocks.
+\end{lemma}
+
+\begin{proof}
+Each unit of $k_U(t)$ forbids at most one axis for $t$. A crossing track forbids its axis. Consider a block $B$ with
+$t\in\supp(B)\subseteq U$. On $\supp(B)\setminus\{t\}$, a set of odd size, one or all three axes occur an odd number of times; only in the
+first case an axis is forbidden for $t$, namely this one. Consider a block with empty support. If $t$ is its only full track in $U$,
+nothing is forbidden; otherwise some axis occurs exactly once on the others, and only this one is forbidden.
+\end{proof}
+
+\subsection*{Counting}
+Let $G[U]$ be the subgraph of $G$ on $U$. Every edge of $G[U]$ that is not the four-way has a closed side, which is an end of one of the two
+tracks. So if $e$ is the number of edges of $G[U]$ and $z$ is the number of closed ends of tracks of $U$, then
+\begin{equation}\label{eq:sumw}
+\sum_{t\in U}w_U(t)=2e+2|U|-z ,\qquad
+z\ge\begin{cases}e-1&\text{if the four-way is an edge of $G[U]$,}\\ e&\text{otherwise.}\end{cases}
+\end{equation}
+
+\subsection*{Sealed sets}
+A set $D$ of tracks, perhaps empty, is \emph{sealed} if
+\begin{enumerate}
+\item[(a)] no four-way lies on a track outside $D$;
+\item[(b)] where a track $y$ outside $D$ crosses a track of $D$, a closed side of the quad is an end of $y$;
+\item[(c)] every open end of a track $t$ of $D$ lies in a block $B$ with $t\in\supp(B)\subseteq D$.
+\end{enumerate}
+So if a block has an exit on a track of $D$, its support is not empty and is contained in $D$.
+
+\begin{lemma}[The outside of a sealed set]\label{lem:sealed}
+Let $D$ be sealed, and let $W$ be a set of tracks that contains $D$, for example the set of all tracks.
+\begin{enumerate}
+\item[(i)] If $C$ is a connected component of $G[W\setminus D]$, then $\sum_{t\in C}w_W(t)\le3|C|-1$.
+\item[(ii)] Every assignment on $D$ that gives different axes to crossing tracks extends to an assignment on $W$ that is fair on $W$
+except perhaps for blocks with non-empty support in $D$.
+\item[(iii)] Let $W$ be the set of all tracks, and let $B$ be a block with $\supp(B)\subseteq D$ not empty, with only one axis $a$ on
+$\supp(B)$, and with $\full(B)$ not empty. Then the extension in \textup{(ii)} can be chosen so that $B$ is good as well.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let tracks of $D$ and $C$ cross at $i$ quads. Since $C$ is a tree, the sum is at most
+${2(|C|-1)}+i+2|C|-z$, where $z$ is the number of closed ends of tracks of $C$; and $z\ge|C|-1+i$ by (a) and (b).
+
+(ii) By (i), every set $W'$ with $D\subseteq W'\subseteq W$, $W'\ne D$, has a track $t$ in $W'\setminus D$ with $w_{W'}(t)\le2$. Take such
+tracks away one by one, starting with $W$, until $D$ is left. Then put them back in the opposite order with Lemma~\ref{lem:greedy}.
+
+(iii) By (c) no track of $\full(B)$ is in $D$. When the first track of $\full(B)$ is put back, let it also avoid $a$; let the others also
+avoid the axis of the first. This is one more forbidden axis, and by \eqref{eq:kwfull} there is room for it. Then
+\eqref{eq:goodbeta} holds.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:T} if $K$ has no four-way]
+The empty set is sealed; use Lemma~\ref{lem:sealed}(ii).
+\end{proof}
+%=====================================================================
+\section{Forests with lists}\label{sec:lists}
+
+This section is purely combinatorial. Later the nodes will be tracks, the edges crossings, the lists supports of
+blocks, and the three colors the three axes.
+
+A \emph{system} is a forest $H$ on a finite set of nodes together with a family of \emph{lists}, sets of at least two
+nodes; a list may occur more than once. The \emph{total} of a node is the number of edges and lists that contain it. Let the
+nodes be colored with the colors $1,2,3$. A set $b$ of nodes is \emph{satisfied} if some color occurs on $b$ a number of
+times that does not have the parity of $|b|$. So an edge is satisfied if its ends have different colors, and a list of even size
+if some color occurs an odd number of times, as in \eqref{eq:goodalpha}. A set of one node is always satisfied, the empty set
+never. A coloring \emph{solves} the system if it satisfies all edges and lists.
+
+Let $E_1,E_2,E_3$ be the unit vectors of $\FF_2^3$, let $J=(1,1,1)$, and let $e(b)$ be the sum of the vectors
+$E_{\mathrm{color}(t)}$ over $t\in b$. Then
+\begin{equation}\label{eq:satisfied}
+\text{$b$ is not satisfied if and only if $e(b)=|b|\,J$.}
+\end{equation}
+So if all nodes of $b$ except $t$ are colored, $b$ forbids at most one color for $t$. We write $\sd$ for the symmetric difference.
+
+\begin{lemma}\label{lem:leaf}
+Consider a system with the forest $H$.
+\begin{enumerate}
+\item[(i)] Let the system be connected, by edges and lists together, let all totals be at most $3$, and let one node $f$ have total at
+most $2$. Then the system can be solved. This stays true if some nodes, called \emph{roots}, may use only the colors $1$ and
+$2$, provided these have total at most $1$; and the colors of the roots other than $f$ can be prescribed.
+\item[(ii)] Let $t$ be a leaf of $H$ with the neighbor $p$, and let $t$ lie in exactly two lists $b,b'$. Put
+\[
+M=\{p\}\sd(b\setminus\{t\})\sd(b'\setminus\{t\}).
+\]
+If the other nodes are colored so that $M$ and all edges and lists without $t$ are satisfied, then $t$ can be colored so that the
+system is solved.
+\item[(iii)] Let all nodes have total $3$, except for some roots of total $1$, and let every node that is not a root lie on an edge.
+Let $t$ be a leaf of total $3$ with $M$ empty. Then for another leaf of total $3$ the set $M$ is not empty, or the tree of $t$ is a path
+$t-p-c$ without a root, and $\{t,c\}$ and $\{t,p,c\}$ are lists.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Color the nodes in the order of decreasing distance from $f$. When the turn comes to $t\ne f$, one of its sets contains a node nearer
+to $f$, not yet colored; this set does not matter now. So at most two colors are forbidden, and none if the total is $1$. For $f$, the last
+one, at most two colors are forbidden, and at most one if it is a root.
+
+(ii) Suppose that all three colors are forbidden for $t$, each by one of the sets $\{t,p\}$, $b$, $b'$. By \eqref{eq:satisfied} the
+color $i$ is forbidden by the set $s$ if $e(s\setminus\{t\})+E_i=|s|\,J$. Add the three equations: $e(M)+J=(2+|b|+|b'|)\,J$. As $|M|$ has the parity
+of $1+(|b|-1)+(|b'|-1)$, this means $e(M)=|M|\,J$, that is, $M$ is not satisfied.
+
+(iii) $M$ is empty if $b$ and $b'$ differ exactly by $p$, say $b'=b\cup\{p\}$. Let $c\in b\setminus\{t\}$. It lies in two lists, so it is not a root, has
+total $3$ and lies on an edge; so it has exactly one edge. Let $q$ be the other end of this edge. The set $M$ of the leaf $c$ is
+$\{q\}\sd\{p\}$, not empty unless $q=p$. If $q=p$ for all $c\in b\setminus\{t\}$, then $p$ lies in $b'$ and has edges to $t$ and to all these $c$; its total
+is $3$, so there is only one $c$, and $p$ has no other edge.
+\end{proof}
+
+In (ii) we call $H-t$ with $M$ in place of $b,b'$ the \emph{reduced system} (without $M$, if $M$ has only one element). If no node lies in two of the
+sets $\{p\}$, $b\setminus\{t\}$, $b'\setminus\{t\}$, all totals stay, and $|M|=|b|+|b'|-1\ge3$. Otherwise we speak of a \emph{cancellation}; then the
+total of such a node drops by at least $2$. If $M$ is not empty, a solution of the reduced system gives one of the system.
+
+\begin{lemma}[Four nodes]\label{lem:four}
+Let $H$ be a tree with $m\ge2$ nodes, let all lists have even size and all totals be $3$. If the system cannot be solved, then $m=4$, and the edges and
+lists are the six pairs of the four nodes.
+\end{lemma}
+
+\begin{proof}
+For $m=2$ the edge $\{x,y\}$ and the lists, which are both $\{x,y\}$, are satisfied by two different colors. Let $m\ge3$. Reduce again and again,
+always at a leaf with $M$ not empty, as long as there are at least three nodes. ($H$ stays a tree, so every node lies on an edge, and
+Lemma~\ref{lem:leaf}(iii) can be used.) After a cancellation some node has total at most $1$, and $H$ is still a tree, so Lemma~\ref{lem:leaf}(i)
+solves the system. So let there be no cancellation: all totals stay $3$, and every new list has at least three elements. Two nodes cannot be reached,
+because the last new list has three elements. So at some time all leaves have $M$ empty; by Lemma~\ref{lem:leaf}(iii) $H$ is then a path $t-p-c$,
+with the lists $\{t,c\}$ and $\{t,p,c\}$. At the beginning all lists have even size, so there was a reduction. The last new list is $\{t,p,c\}$; from
+$|b|+|b'|-1=3$ we see that it was made from two pairs. If there was an earlier reduction, take the one just before the last. Its new list has at least three
+elements, so it is not one of these two pairs and is still there after the last reduction; but besides $\{t,p,c\}$ there is only $\{t,c\}$. So there was exactly one reduction, and $m=4$. The system had three edges and three lists, all of them
+pairs: before the reduction at $t_0$, with the neighbor $q$, these were the edges $\{t,p\},\{p,c\},\{t_0,q\}$ and the lists
+$\{t,c\},\{t_0,x\},\{t_0,y\}$ with $\{q,x,y\}=\{t,p,c\}$.
+\end{proof}
+
+\begin{lemma}[Parity]\label{lem:parity}
+Consider a system in which every tree of $H$ contains exactly one root. Let the roots have total $1$ and use only the colors $1$ and $2$, let the other
+nodes have total $3$, and let there be at least one other node. Then the system has a solution in which the number of roots with the color $1$ is even, and
+one in which it is odd.
+\end{lemma}
+
+\begin{proof}
+We use induction on the number of nodes that are not roots.
+
+\step{Exactly one such node, $t$.} Its tree has one root $r$, so $H$ has the only edge $tr$; the node $t$ lies in two lists, $r$ in none, and every other
+root in one. Give $t$ the color $3$. A list that contains $t$ and has even size is satisfied; one of odd size is satisfied if the color $1$ occurs an
+even number of times. A list without $t$ consists of roots. If its size is odd, it is satisfied; if it is even, it is satisfied if the color $1$ occurs an odd
+number of times. All this can be arranged, since the lists have no root in common. The color of $r$ is free and gives the parity.
+
+\step{More than one.} A tree with a node that is not a root has a leaf that is not a root. Every node that is not a root is in a tree with a root, so it lies
+on an edge, and Lemma~\ref{lem:leaf}(iii) can be used. It gives such a leaf $t$ with $M$ not empty, since otherwise the tree of $t$ would have no root. Reduce
+at $t$. Without cancellation the reduced system has a solution with each parity by induction. After a cancellation some node $f$, not a root, has total at
+most $1$. Every connected part of the reduced system contains a root. First solve the parts without $f$ by Lemma~\ref{lem:leaf}(i), with a root as the last
+node. Then solve the part of $f$, with $f$ as the last node; all its roots can be prescribed, so the parity as well.
+\end{proof}
+%=====================================================================
+\section{Regions without a cycle}\label{sec:tree}
+
+It remains to prove Proposition~\ref{prop:T} for a region with a four-way. The first lemma describes the choice that is left outside a sealed set.
+
+\begin{lemma}\label{lem:roots}
+Let $D$ be sealed, with an assignment that gives different axes to crossing tracks, and let every component of $G-D$ have exactly one crossing with $D$. Let
+$s$ be a track of $D$, $z$ its axis, and $a$ and $b$ the other two axes. Let $R$ be a set of tracks outside $D$ that cross $s$. Then \textup{(A)} or
+\textup{(B)} holds:
+\begin{enumerate}
+\item[(A)] The assignment on $D$ extends to all tracks, fair except for blocks with non-empty support in $D$, and such that an even number of tracks of $R$
+have the axis $a$.
+\item[(B)] $R$ is the disjoint union of the supports of an odd number $v$ of blocks $B_1,\dots,B_v$ of even size, and every track of $R$ has exactly one open
+end. Every assignment on $R$ with the axes $a$ and $b$ extends, together with that on $D$, to all tracks, fair except for $B_1,\dots,B_v$ and blocks with
+non-empty support in $D$. If only one axis occurs on $\supp(B_j)$ and $\full(B_j)$ is not empty, then $B_j$ can be made good as well.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $k^+_W(t)$ be $k_W(t)$, plus $1$ if $t$ is in $\full(B)$ for a block $B$ with $\supp(B)$ not empty; by \eqref{eq:kw} and \eqref{eq:kwfull}
+$k^+_W(t)\le w_W(t)$. Begin with the set $W$ of all tracks. As long as there is a track $t$ in $W$ outside $D\cup R$ with $k^+_W(t)\le2$, take it away. In the
+end these tracks can be put back by Lemma~\ref{lem:greedy}, and also so that, as in Lemma~\ref{lem:sealed}(iii), a block $B_j$ with one axis on its support in
+$W$ and with $\full(B_j)$ not empty becomes good. (We shall see that then no track of $\full(B_j)$ is in the last set $W$.) So we only have to deal with the
+last set $W$.
+
+Let $C$ be a component of $G[W\setminus D]$. By Lemma~\ref{lem:sealed}(i) the sum of $w_W$ over $C$ is at most $3|C|-1$. The tracks of $C$ outside $R$ have
+$w_W\ge k^+_W\ge3$. So $C$ contains a track $r$ of $R$, only one, because $C$ has at most one crossing with $D$, and $w_W(r)\le2$.
+
+\step{Suppose that $k_W(r)\le1$ for some $r\in R$.} This one unit is the crossing with $s$. Find an assignment on $W\setminus\{r\}$ by
+Lemma~\ref{lem:sealed}(ii), used for this set. Then $a$ and $b$ are both allowed for $r$, and one of them makes the number of tracks of $R$ with the axis $a$ even.
+This is (A).
+
+\step{Otherwise} $k_W(r)=w_W(r)=2$ for all $r\in R$, and $k^+_W(t)=w_W(t)=3$ for the other $t$ in $W\setminus D$. So $t$ is in no $\full(B)$ with $\supp(B)$ not empty, by
+\eqref{eq:kwfull}; $k_W(t)=w_W(t)$; and all open ends of the tracks of $W\setminus D$ are served in $W$. So no track of $W\setminus D$, and by (c) no track of $D$, is in $\full(B)$ for a block $B$ with empty support: (F3) is no condition on $W$. Take the forest $G[W\setminus D]$ with the lists
+$\supp(B)$, where $B$ runs over the blocks of even size with $\supp(B)$ not empty, contained in $W$ and not contained in $D$; by (c) these lists contain no track of $D$. In this system the tracks
+outside $R$ have total $3$. Those of $R$, the roots, have total $1$, namely all but the crossing with $s$, and there is one root in every tree. If there is another node,
+Lemma~\ref{lem:parity} gives an assignment as in (A). If not, then $W\setminus D=R$; so each $r\in R$ has one open end and lies in one list, and the lists are the supports of
+blocks $B_1,\dots,B_v$ that divide $R$. If $v$ is even, give the axis $a$ to an odd number of tracks of each $\supp(B_j)$ and $b$ to the others: (A). If $v$ is odd, we
+have (B).
+\end{proof}
+
+In (B) the block $B_j$ is good if an odd number of tracks of $\supp(B_j)$ have the axis $a$.
+
+\begin{lemma}[Signs]\label{lem:signs}
+Let $s$ be a directed track whose quads are without breaks, $z$ its axis, $a$ and $b$ the other two axes. Let tracks with the axis $a$ cross $s$ at the quads $N$
+and $N'$. The left sides of $N$ and $N'$ have opposite signed pairs if the number of tracks with the axis $a$ that cross $s$ between $N$ and $N'$ is even, otherwise equal ones.
+\end{lemma}
+
+\begin{proof}
+Let $v_0,v_1,v_2,\dots$ be the corners on the left of $s$ and $c_0,c_1,c_2,\dots$ their colors. Black and white alternate along them, so the left sides
+$v_iv_{i+1}$ are even and odd in turn. The difference $c_{i+1}-c_i$ is the axis of the track that crosses at the corresponding quad, that is, $a$ or $b$. The left side of a quad where a track
+with the axis $a$ crosses has the pair $\{c_i,c_i+a\}$; this pair changes to its complement exactly at the quads where a track with the axis $b$ crosses. So if
+$a'$ tracks with the axis $a$ and $b'$ tracks with the axis $b$ cross $s$ in between, the signed pair is multiplied by
+$(-1)^{a'+b'+1}(-1)^{b'}=(-1)^{a'+1}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:T}]
+Let $X$ be the four-way, and let $s$ and $s'$ be the tracks that cross at $X$. If there is a fair assignment on the set of all tracks, we are done. Otherwise let $U$ be a
+set of tracks without a fair assignment that has the fewest tracks.
+
+\step{The set $U$.} By Lemma~\ref{lem:greedy} $k_U(t)\ge3$ for all $t\in U$. As $G[U]$ has $e\le|U|-1$ edges, \eqref{eq:sumw} gives
+\begin{equation}\label{eq:tight}
+3|U|\le\sum_{t\in U}k_U(t)\le\sum_{t\in U}w_U(t)\le e+1+2|U|\le3|U| .
+\end{equation}
+So there is equality everywhere, also in the second part of \eqref{eq:sumw}. Therefore $G[U]$ is a tree that contains the edge $X$; $k_U=w_U=3$ on $U$; every quad of $G[U]$ other than $X$ has exactly one closed side that is
+an end of a track of $U$, and the tracks of $U$ have no other closed ends; and all open ends are served in $U$, by \eqref{eq:kw}. Take the tree $G[U]$ with the lists
+$\supp(B)$, where $B$ has even size and $\supp(B)$ is not empty and contained in $U$. All totals are $3$. As all open ends are served in $U$, no track of $U$ is in $\full(B)$ for a block $B$ with empty support; so (F3) is no condition on $U$, a solution would be a fair assignment on $U$, and hence there is no solution. By Lemma~\ref{lem:four} $U$ has four tracks
+$s,s',t_1,t_2$, and the six pairs of them are three crossings and three lists. Name them so that $t_1$ crosses $s$ or $s'$, and by symmetry $s$, at a quad $N_1$, and $t_2$ crosses
+one track $y$ of $s,s',t_1$, at a quad $N_2$. Let $Y_1,Y_2,Y_3$ be the blocks that belong to the lists. The pair $\{s',t_1\}$ is one of the lists; let it be that of $Y_1$. The other two
+lists consist of $t_2$ and one of the two tracks of $s,s',t_1$ other than $y$.
+
+A track that crosses $d$ tracks of $U$ has $3-d$ open ends, so $d-1$ closed ends. So $t_2$ has none, and \emph{the closed side of $N_2$ is an end of $y$}. If $y=t_1$, this is the only
+closed end of $t_1$; otherwise $t_1$ has none. So \emph{the closed side of $N_1$ is an end of $s$}. The set $U$ is sealed: (a) is clear, (b) holds because the closed ends of $U$ are at $N_1$ and $N_2$, and
+(c) holds because all open ends are served.
+
+\step{Axes for $U$.} Give $z$ to $s$, give $a$ to $s'$ and $t_1$, and give $b$ to $t_2$, where $a,b,z$ are the three axes. Crossing tracks differ, and $Y_2$ and $Y_3$ are good. In $Y_1$ every axis occurs an even number of times, so $Y_1$ is good if
+and only if \be{} holds. By Lemma~\ref{lem:sealed} all assignments on the other tracks that we need exist, and all blocks except $Y_1$ will be good.
+
+\step{Case 1: $\full(Y_1)$ is not empty.} Lemma~\ref{lem:sealed}(iii) makes $Y_1$ good, by \eqref{eq:goodbeta}.
+
+\step{Case 2: $\full(Y_1)$ is empty.} Then $Y_1=\{p,p'\}$, with $p$ an end of $t_1$ and $p'$ an end of $s'$. Direct $s$ from $N_1$ to $X$; say that this is from west to east.
+
+\emph{We claim that $p$ and $p'$ lie on the same side of $s$.} See Figure~\ref{fig:stubs}. Let $\gamma$ be the closed curve that runs from $p'$ along $s'$ to $X$, along $s$ to $N_1$, along $t_1$ to $p$, and outside $K$, through the
+part of $S$ that belongs to $Y_1$, back to $p'$. It is simple. There are three \emph{stubs}: the rest of $s'$ beyond $X$, the rest of $s$ beyond $X$, and the rest of $t_1$ beyond $N_1$. The quad
+$N_2$ is the last quad of $y$ at one end, and it lies on the stub of $y$. (For $y=s$ the other end of $s$ is at $N_1$; the tracks $s'$ and $t_1$ have at the other end the exit $p'$ or $p$.) The track $t_2$ does not
+meet $\gamma$, because it crosses only $y$, once, and at $N_2$. The other two stubs end at exits that belong to $Y_2$ and $Y_3$, so they are joined to $t_2$ outside $K$, without meeting $\gamma$, because
+the connected sets that belong to different blocks are disjoint. So all three stubs lie on the same side of $\gamma$. At $X$ the two stubs are the continuations of the two arms of $\gamma$ there; at $N_1$ the stub is the
+continuation of $t_1$. If $p'$ is north of $s$, then $\gamma$ comes to $X$ from the north and turns to the west, and the stubs at $X$ lie on its left. So the stub at $N_1$ lies on the left of $\gamma$, that is, to the
+south; hence $p$ is north of $s$. If $p'$ is south of $s$, the same argument shows that $p$ is south of $s$. This proves the claim.
+
+\input{figs/fig_stubs}
+
+Let both be north. Let $R$ be the set of the tracks that cross $s$ between $N_1$ and $X$. The axis $a$ occurs in $Y_1$ exactly at $p$ and $p'$. So by \eqref{eq:ends} and Lemma~\ref{lem:signs}
+\emph{$Y_1$ is good, by \be, if the number of tracks of $R$ with the axis $a$ is even.} Use Lemma~\ref{lem:roots} with $D=U$. (Since $G$ is a tree and $G[U]$ is connected, every component of $G-U$ has exactly one crossing
+with $U$.) In case (A) we are done. In case (B) we have blocks $B_1,\dots,B_v$, with $v$ odd.
+
+(i) \emph{One of them, say $B_1$, has $\full(B_1)$ not empty.} Give the axis $a$ to all of $\supp(B_1)$ and to an odd number of tracks of each other $\supp(B_j)$, and $b$ to the rest of $R$. The number of tracks of $R$ with the axis $a$ is even,
+$B_1$ can be made good by Lemma~\ref{lem:roots}, and the others are good.
+
+(ii) \emph{All $\full(B_j)$ are empty.} Then each $B_j$ has exactly one exit on each track of $\supp(B_j)$ and no others. The tracks of $R$ do not cross $s'$ or $t_1$, because $G$ is a tree. So the northern ones of these exits
+lie between $p$ and $p'$ in the order around $K$, and the southern ones do not. Blocks do not cross, so each $B_j$ lies completely in the north or completely in the south. Of all pairs of tracks of $R$ in a common $\supp(B_j)$
+let $r,r'$ be one with the smallest number of tracks of $R$ between them, say in $\supp(B_1)$. The tracks of $R$ between $r$ and $r'$ belong to different $B_j$, and none to $B_1$. Give the axis $a$ to $r$ and $r'$, $b$ to the rest of
+$\supp(B_1)$, and $a$ to an odd number of tracks of each other $\supp(B_j)$. If the number of tracks with the axis $a$ between $r$ and $r'$ is odd, exchange $a$ and $b$ on the whole support of a block $B_j$ that has a track between them;
+the number of tracks of $\supp(B_j)$ with the axis $a$ stays odd, because its size is even, and only one track between $r$ and $r'$ changes. Now $B_1$ is good by Lemma~\ref{lem:signs} and \be: the axis $a$ occurs in it exactly at the ends of
+$r$ and $r'$, which are on the same side of $s$. (If this is the south, turn $s$ around in Lemma~\ref{lem:signs}.) The number of tracks of $R$ with the axis $a$ is $2$ plus $v-1$ odd numbers, so it is even.
+\end{proof}
+%=====================================================================
+\input{sec9}
+%=====================================================================
+\section{Polygons not in general position}\label{sec:limit}
+
+The usual limit argument, see \cite[Lemma~2.1]{ORourke87}, removes the assumption of general position. A polygon with horizontal and vertical edges is given by the heights of its horizontal edges and the abscissas of its vertical edges; a corner is a pair of
+the abscissa of its vertical edge and the height of its horizontal edge. Let $P$ be any polygon as in Theorem~\ref{thm:main}. Edges without a common corner are disjoint closed segments, so they have a positive distance. Let $\varepsilon$ be less than a quarter of the least of these distances and less than a quarter of the least length of an edge.
+Move every edge parallel to itself by an amount of its own, at most $\varepsilon$, so that afterwards no two edges lie on one line. No point of an edge moves by more than $\sqrt2\,\varepsilon$, so edges without a common corner stay disjoint, also those that lay on one line. The length of an
+edge changes by at most $2\varepsilon$, so every edge keeps its direction, and two consecutive edges still meet only in their common corner. Hence the $h+1$ curves are still simple and pairwise disjoint.
+
+To see that they lie in each other as before, multiply all displacements by a factor that grows from $0$ to $1$. Then the curves move continuously and stay simple and disjoint. A point that moves continuously, or not at all, and never meets such a curve keeps its side of the curve; for the winding
+number of the curve around the point, which is $0$ outside and $\pm1$ inside, depends continuously on the factor, so it is constant. We use this for a corner of one curve and any other curve, and for a fixed point off all curves. So the holes are still inside the outer polygon, and none is inside another.
+By Section~\ref{subsec:question} the moved curves bound an orthogonal polygon $P_\varepsilon$ in general position, with the same numbers $n$ and
+$h$; its corners correspond to those of $P$; and a point whose distance from the boundary of $P$ is larger than $\sqrt2\,\varepsilon$ is in $P_\varepsilon$ if and only if it is in $P$.
+
+For every $\varepsilon=1/m$ with $m$ large there is a set of at most $\floor{(n+h)/4}$ corners that guards $P_\varepsilon$. There are only finitely many sets of corners; so one set $A$ serves for a sequence $\varepsilon\to0$. Let $x$ be an inner point of $P$. For small $\varepsilon$ it is in $P_\varepsilon$
+and is seen there from a corner in $A$, and one $a\in A$ occurs infinitely often. The segments from $a$ in $P_\varepsilon$ to $x$ lie in $P_\varepsilon$ and converge to the segment $ax$; since every point outside $P$ has a neighborhood that is outside $P_\varepsilon$ for all small $\varepsilon$, the segment $ax$ lies
+in $P$. A point of the boundary of $P$ is a limit of inner points $x_m$ of $P$, because $P$ is the closure of its interior; infinitely many of them are seen from one $a\in A$, and $P$ is closed. So $A$ guards $P$. This completes the proof of Theorem~\ref{thm:main}.\qed
+%=====================================================================
+\section{Remarks}\label{sec:remarks}
+
+\subsection*{Sharpness}
+For $h=0$ the bound $\floor{n/4}$ is attained for every $n$ \cite{KKK83}. For $h>0$ we know the following examples. O'Rourke \cite[Fig.~5.27]{ORourke87} shows a polygon with $n=44$ and $h=4$ that needs $12=(44+4)/4$ vertex guards; he credits it to Aggarwal, with a modification by Shermer.
+Hoffmann \cite[Fig.~1]{Hoffmann94} found a polygon with $n=14$ and $h=2$ that needs $4=(14+2)/4$ vertex guards, although three guards suffice if they may stand anywhere, and by joining $k$ copies of it he obtained polygons with $n=14k$ and $h=2k$ that need $4k$.
+We show why the numbers add up, because we want to add one more room. The eight points $p_1,\dots,p_8$ in Figure~\ref{fig:sharp}(a) are seen from the following corners only:
+\begin{equation}\label{eq:witness}
+\begin{array}{llll}
+p_1:\ 3,4,7,10;\quad & p_2:\ 2,3,9,10;\quad & p_3:\ 4,5,7,8;\quad & p_4:\ 1,2,11,14;\\
+p_5:\ 1,6,13,14;\quad & p_6:\ 5,6,12,13;\quad & p_7:\ 2,8,9,11;\quad & p_8:\ 5,8,11,12.
+\end{array}
+\end{equation}
+\emph{Three corners do not see all eight points.} For no corner sees two of the points $p_1,p_4,p_6$; so let $u$ see $p_1$, let $v$ see $p_4$, and let $w$ see $p_6$. By \eqref{eq:witness} only $v$ can see $p_7$, so $v$ is $2$ or $11$. Then only $w$ can see $p_5$, so $w$ is $6$ or $13$. Then only $v$ can see $p_8$, so $v$ is $11$. Now only $u$
+can see $p_2$ and $p_3$, but no corner sees $p_1$, $p_2$ and $p_3$.
+
+In Figure~\ref{fig:sharp}(b) copies are joined by a passage of height $2$ and length $19$. In each copy the eight points are seen from the corresponding corners of this copy and from no others. For all these points lie higher than the passage. A line of sight from a point at the height $y$ that enters the passage at the horizontal distance $d$ from this point has fallen by at least $y-2$ on this way; so it meets the floor at most $2d/(y-2)$ behind the entrance, and this is less than $19$ for each of the eight points and both directions. So $k$ copies need $4k$ vertex guards. For odd $h$ we join one more room to the last copy, a
+square with a square hole. No corner sees both points $q_1$ and $q_2$ in this room, and both are seen from corners of this room only, for the same reason; so it needs two more guards. This gives $n=14k+8$ corners and $h=2k+1$ holes, and $4k+2=\floor{(n+h)/4}$ vertex guards are needed; for $k=0$ we have the square with a square hole alone.
+
+So for every $h>0$ the bound of Theorem~\ref{thm:main} is attained, with $n=7h$ for even $h$ and with $n=7h+1$ for odd $h$. For which other pairs $(n,h)$ it is attained, we do not know.
+
+\input{figs/fig_sharp}
+
+\subsection*{Open questions}
+(1) For polygons whose edges may have any direction it is conjectured that $\floor{(n+h)/3}$ vertex guards suffice \cite[Conjecture~5.1]{ORourke87}; this conjecture, too, is usually attributed to Shermer. This is known for $h=1$ (Aggarwal, Shermer; see \cite[Theorem~5.4]{ORourke87}). For guards that
+may stand anywhere the bound $\floor{(n+h)/3}$ is a theorem of Bjorling-Sachs and Souvaine \cite{BSS95} and of Hoffmann, Kaufmann, and Kriegel \cite{HKK91}. For vertex guards the case $h\ge2$ is open, to our knowledge. Our proof does not carry over directly: in a triangulation there
+are no opposite sides, so there are no tracks, and the count of angles in Section~\ref{sec:regions} uses the right angles of $P$.
+
+(2) In terms of $n$ alone Theorem~\ref{thm:main} gives $\floor{(5n-4)/16}$. Hoffmann's conjecture \cite{Hoffmann94} that $\floor{2n/7}$ vertex guards suffice for every orthogonal polygon with holes remains open. Hoffmann and Kriegel \cite[Conjecture~4.2]{HK93} stated a coloring conjecture with
+seven colors that would imply it.
+
+\subsection*{Tests by computer}
+The proof does not depend on any computation. Independently of it, the lemmas were tested by programs that work with exact numbers. The whole proof was also run as an algorithm, from the coordinates of a polygon to the coloring, on $20{,}000$ polygons with up to $200$ corners and $49$ holes. The claims of Section~\ref{sec:cut} were checked at every step, the
+colorings were checked from the definitions, and the guards were counted. These polygons had $1{,}674$ regions with a four-way. All of them had a fair assignment, so Cases~1 and~2 of Section~\ref{sec:tree} were not reached. There were $3{,}225$ regions with a cycle, and no cut that was tried at a T-quad was obstructed, so Steps~1 to~9 of Section~\ref{sec:ring} were not reached either.
+These two parts were tested on abstract regions only. Among $500{,}000$ regions with a four-way, most of them built to be difficult, $341{,}656$ had no fair assignment; Case~1 occurred $3{,}034$ times and Case~2 $338{,}622$ times. Three obstructed cuts occurred $155$ times among
+$1{,}000{,}000$ random regions with a cycle, and a second program ran through Steps~1 to~9 for $1{,}093{,}462$ regions that had been made for this purpose. A program that follows an older version of the proof was run $1{,}464{,}032$ times, each time for a polygon with one of its quadrilateralizations, and an exact test showed that the guards it computes see the whole polygon. No failure was found. The sets
+in \eqref{eq:witness} were computed exactly, for the joined polygons, too.
+
+%=====================================================================
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} has been proved in Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}, in the following form. \emph{Let $P$ be a compact set in the plane that is the closure of its interior and whose boundary is the union of $h+1$ pairwise disjoint simple polygons with horizontal and vertical edges and $n$ corners altogether. Then there is a set of at most $\floor{(n+h)/4}$ of
+these corners such that every point of $P$ is joined to one of them by a segment in $P$.} It is not assumed that $P$ is connected or in general position. If $P$ is connected, this is Theorem~\ref{thm:main}; if not, $h$ is the number of the boundary polygons minus one. Nothing in the formal proof is left open; its only axioms are the three standard ones of Lean, \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}, and it was replayed by Lean's separate checker. What remains to be judged by a reader is whether the formal statement says the same as Theorem~\ref{thm:main}; for this only one short file with the definitions has to be read. The files are at \url{https://github.com/Nicholas-Amirsoleimani/shermer-conjecture-orthogonal}, in the folder \texttt{lean}; the short file is \texttt{Rooms/Statement.lean}.
+
+So Lean verifies the theorem, but not every sentence of this paper. The formal proof has two halves, which meet in Theorem~\ref{thm:breaks}, stated for abstract complexes. The first half follows Sections~\ref{sec:cut}, \ref{sec:regions} and~\ref{sec:limit}. Lemma~\ref{lem:cut}, the sweep and the proof of \eqref{eq:cover} are translations of the formal proof. Links are defined there as
+the segments that are brought in and taken out by exchanges, so the paragraph ``Links and fans'' has no counterpart; angles are replaced by counts; and general position is reached by one explicit displacement of the edges.
+
+In the second half Theorem~\ref{thm:breaks} is proved by the induction of Section~\ref{sec:induction}, but every straight quad is treated as a piece of its own, and there are no corridors. Therefore the words ``and never with fewer'' in Lemma~\ref{lem:corridor} and the proof that the smaller complexes are in $\cC$ have no counterpart. That the blocks do not cross is derived from the number of
+boundary curves, without the Jordan curve theorem. Proposition~\ref{prop:T} is derived there from an older proof; so Sections~\ref{sec:tracks} to~\ref{sec:tree} have not been checked as they are written here, and only Lemmas~\ref{lem:greedy} and~\ref{lem:four} have direct counterparts. Proposition~\ref{prop:R} is proved on the plan of Section~\ref{sec:ring}: opening the ring beside three T-quads,
+smallest sets without a fair assignment, the blocks $B_i$, four tracks, one common assignment, and closing at a T-quad. But the formal proof counts sides of quads instead of tracks and crossings; so it confirms the statement and the plan of Section~\ref{sec:ring}, not each sentence.
+
+%=====================================================================
+\section*{Use of artificial intelligence}
+The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the proof, for the programs and the formal proof, and in writing the text. The theorem has been verified in Lean
+(Section~\ref{sec:lean}), so its correctness does not rest on the judgment of a person or of a language model; what remains to be judged is whether the formal statement says what it should. The author takes responsibility for the content.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

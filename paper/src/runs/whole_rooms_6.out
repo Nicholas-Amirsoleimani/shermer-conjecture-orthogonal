@@ -1,0 +1,12 @@
+whole.py rooms seed 6 rooms 10000 largest n 164 largest h 40 no assertion failed
+   block alpha 29717
+   block beta 2851
+   complexes 42568
+   corridor K to K 11691
+   region T, four-way 252
+   region T, no four-way 41792
+   ring of straight quads 524
+   rooms 10000
+   sum of labels < n+h 5610
+   sum of labels = n+h 4390
+   fair at once 252
