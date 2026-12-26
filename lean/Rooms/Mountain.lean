@@ -123,23 +123,49 @@ structure Result (c : Pos W) (σ : Equiv.Perm W) (l : List W) (E G : W)
   same : ∀ y, y ∉ l → y ≠ E → σ' y = σ y
   lst : ∀ y ∈ l.getLast?, y ≠ E → σ' y = σ y
 
-/-- A chain `l` under the ceiling `E → G`. -/
-theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn u l) :
-    ∀ (σ : Equiv.Perm W) (E G : W), c.Sorted l → Follows σ l → σ E = G → u ≤ c.YB E → u ≤ c.YW G →
+/-- All black ends of a chain, except the last one, are lower than `m`. -/
+theorem Mtn.lower {m : ℝ} {l : List W} (h : c.Mtn m l) : ∀ y ∈ l, y ∉ l.getLast? → c.YB y < m := by
+  induction h with
+  | single m F => intro y hy hy'; simp at hy hy'; exact absurd hy.symm hy'
+  | @join m A B F K hF hG h1 h2 hX h hA hB ihA ihB =>
+    intro y hy hy'
+    rw [mem_getLast?_append hB.ne_nil] at hy'
+    rcases List.mem_append.1 hy with e | e
+    · by_cases e1 : y ∈ A.getLast?
+      · rw [Option.mem_unique e1 hF]; exact h1
+      · exact (ihA y e e1).trans h1
+    · exact (ihB y e hy').trans h2
+
+/-- `P σ ts` is inherited backwards along the steps of the stack machine: `ts` = the ceilings `E → σ E`
+that are still to be done, each with the chain under it. -/
+structure Runs (c : Pos W) (P : Equiv.Perm W → List (W × List W) → Prop) : Prop where
+  pop : ∀ σ E l ts, l ≠ [] → ¬ c.X (σ E) < c.X E → P σ ts → P σ ((E, l) :: ts)
+  cut : ∀ σ E F A B ts, F ∈ A.getLast? → B ≠ [] → c.Sorted (A ++ B) →
+    (∀ y ∈ A ++ B, y ∉ (A ++ B).getLast? → y ≠ F → c.YB y < c.YB F) →
+    c.X (σ E) < c.X E → c.Good F (σ F) E (σ E) →
+    P (σ * Equiv.swap F E) ((F, A) :: (E, B) :: ts) → P σ ((E, A ++ B) :: ts)
+
+/-- A chain `l` under the ceiling `E → G`: it is enough to know `P` for the result. -/
+theorem run {P : Equiv.Perm W → List (W × List W) → Prop} (hP : c.Runs P)
+    (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn u l) :
+    ∀ (ts : List (W × List W)) (σ : Equiv.Perm W) (E G : W), c.Sorted l → Follows σ l → σ E = G →
+    u ≤ c.YB E → u ≤ c.YW G →
     (E ∈ l.getLast? ∨ (E ∉ l ∧ (∀ h ∈ l.getLast?, c.X E < c.X h) ∧ c.YB E < c.YW E)) →
     (G ∈ l.head? ∨ (G ∉ l ∧ (∀ h ∈ l.head?, c.X h < c.X G) ∧ c.YW G < c.YB G)) →
     ((c.YB E = c.YW G ∧ c.X G < c.X E) ∨ (c.YB E < c.YW G ∧ E ∈ l.getLast?) ∨
       (c.YW G < c.YB E ∧ G ∈ l.head?)) →
-    (∀ σ' A' B', c.Result σ l E G σ' A' B' → c.Cuttable σ') → c.Cuttable σ := by
+    (∀ σ' A' B', c.Result σ l E G σ' A' B' → P σ' ts) → P σ ((E, l) :: ts) := by
   induction hm with
   | single m F =>
-    intro σ E G hs hf hEG huE huG hE hG hY cb
+    intro ts σ E G hs hf hEG huE huG hE hG hY cb
     simp only [List.getLast?_singleton, List.head?_cons, Option.mem_def, Option.some.injEq,
       List.mem_singleton] at hE hG hY
     rcases hE with rfl | ⟨hE1, hE2, hE3⟩
     · rcases hG with h | ⟨hG1, hG2, hG3⟩
       · subst h
-        refine cb σ [] [] ⟨by simp, by simp, by simp, by simp, by simp, by simp, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
+        refine hP.pop σ _ _ ts (by simp) (by rw [hEG]; exact lt_irrefl _) <|
+          cb σ [] [] ⟨by simp, by simp, by simp, by simp, by simp, by simp, ?_, ?_, ?_, ?_, ?_, ?_,
+            fun _ _ _ => rfl⟩
         · intros; exact .single _ _
         · intros; exact .single _ _
         · exact .singleton _
@@ -152,8 +178,9 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
           · exact absurd h.2 (lt_asymm hX)
           · exact h.1
           · exact absurd h.2.symm hG1
-        refine cb σ [F] [] ⟨by simp, by simp, by simpa using hX, by simp, by simpa using hG1,
-          by simp, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
+        refine hP.pop σ _ _ ts (by simp) (by rw [hEG]; exact lt_asymm hX) <|
+          cb σ [F] [] ⟨by simp, by simp, by simpa using hX, by simp, by simpa using hG1,
+            by simp, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
         · intro m h1 h2
           exact .join (F := F) (G := G) (by simp) (by simp) h2 h1 hX (.inr (.inl ⟨hY', rfl⟩))
             (.single _ _) (.single _ _)
@@ -170,8 +197,9 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
           · exact absurd h.2 (lt_asymm hX)
           · exact absurd h.2.symm hE1
           · exact h.1
-        refine cb σ [] [F] ⟨by simp, by simp, by simp, by simpa using hX, by simp,
-          by simpa using hE1, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
+        refine hP.pop σ _ _ ts (by simp) (by rw [hEG]; exact lt_asymm hX) <|
+          cb σ [] [F] ⟨by simp, by simp, by simp, by simpa using hX, by simp,
+            by simpa using hE1, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
         · intros; exact .single _ _
         · intro m h1 h2
           exact .join (A := [E]) (B := [F]) (F := E) (G := F) (by simp) (by simp) h2 h1 hX
@@ -187,7 +215,7 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
         · exact hE1 h.2.symm
         · exact hG1 h.2.symm
   | @join m A B F K hF hK h1 h2 hX h hA hB ihA ihB =>
-    intro σ E G hs hf hEG huE huG hE hG hY cb
+    intro ts σ E G hs hf hEG huE huG hE hG hY cb
     have hAn := hA.ne_nil
     have hBn := hB.ne_nil
     have hFA := List.mem_of_mem_getLast? hF
@@ -206,8 +234,9 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
           (hs.le_last h' y hy).elim (fun h => h ▸ hlt) fun h => h.trans hlt
         have hGn : G ∉ A ++ B := fun h => lt_irrefl _ (hlt' G h)
         have hEm := List.mem_of_mem_getLast? h'
-        refine cb σ (A ++ B) [] ⟨List.prefix_rfl, List.nil_suffix, hlt', by simp,
-          by simp only [hl0, hGn], by simp only [hEm], ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
+        refine hP.pop σ _ _ ts hl0 (by rw [hEG]; exact lt_asymm hlt) <|
+          cb σ (A ++ B) [] ⟨List.prefix_rfl, List.nil_suffix, hlt', by simp,
+            by simp only [hl0, hGn], by simp only [hEm], ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
         · intro m' e1 e2
           exact .join (F := E) (G := G) h' (by simp) e2 e1 hlt (.inr (.inl ⟨hY, rfl⟩))
             ((Mtn.join hF hK h1 h2 hX h hA hB).mono huE) (.single _ _)
@@ -222,8 +251,9 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
           (hs.head_le h' y hy).elim (fun h => h ▸ hlt) fun h => hlt.trans h
         have hEn : E ∉ A ++ B := fun h => lt_irrefl _ (hlt' E h)
         have hGm := List.mem_of_mem_head? h'
-        refine cb σ [] (A ++ B) ⟨List.nil_prefix, List.suffix_rfl, by simp, hlt',
-          by simp only [hGm], by simp only [hl0, hEn], ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
+        refine hP.pop σ _ _ ts hl0 (by rw [hEG]; exact lt_asymm hlt) <|
+          cb σ [] (A ++ B) ⟨List.nil_prefix, List.suffix_rfl, by simp, hlt',
+            by simp only [hGm], by simp only [hl0, hEn], ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ => rfl⟩
         · intros; exact .single _ _
         · intro m' e1 e2
           exact .join (A := [E]) (F := E) (G := G) (by simp) h' e2 e1 hlt
@@ -318,7 +348,17 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
           · exact .inl h
           · exact .inr (.inl ⟨h.1, hgt.le.trans (hEK h.2)⟩)
           · exact .inr (.inr ⟨h.1, hFG h.2⟩)
-      refine Cuttable.step hgood ?_
+      have htop : ∀ y ∈ A ++ B, y ∉ (A ++ B).getLast? → y ≠ F → c.YB y < c.YB F := by
+        intro y hy hy' hyF
+        rw [mem_getLast?_append hBn] at hy'
+        rcases List.mem_append.1 hy with e | e
+        · exact hA.lower y e fun e1 => hyF (Option.mem_unique e1 hF)
+        · have h3 := hB.lower y e hy'
+          rcases h with h | h | h
+          · rw [h]; exact h3
+          · exfalso; rw [h.2] at e hy'; simp at e hy'; exact hy' e.symm
+          · exact h3.trans h.1
+      refine hP.cut σ E F A B ts hF hBn hs htop (by rw [hEG]; exact hgt) hgood ?_
       have s1F : (σ * Equiv.swap F E) F = G := by simp [hEG]
       have s1E : (σ * Equiv.swap F E) E = K := by simp [hFK]
       have s1 : ∀ y, y ≠ F → y ≠ E → (σ * Equiv.swap F E) y = σ y := fun y e1 e2 => by
@@ -338,7 +378,7 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
       have fA1 : Follows σ1 A := by
         refine Follows.congr fA sA fun y hy hy' => s1 y ?_ (fun e => hEA (e ▸ hy))
         rintro rfl; exact hy' hF
-      refine ihA σ1 F G sA fA1 s1F le_rfl hu2.le (.inl hF) ?_ (.inr (.inl ⟨hu2, hF⟩)) ?_
+      refine ihA ((E, B) :: ts) σ1 F G sA fA1 s1F le_rfl hu2.le (.inl hF) ?_ (.inr (.inl ⟨hu2, hF⟩)) ?_
       · rcases hG with hG | ⟨hG1, hG2, hG3⟩
         · exact .inl hG
         · exact .inr ⟨fun e => hG1 (List.mem_append_left _ e),
@@ -357,7 +397,7 @@ theorem ceil (hinj : Function.Injective c.X) {u : ℝ} {l : List W} (hm : c.Mtn 
         rcases hE with hE | ⟨hE1, _, _⟩
         · exact hy' hE
         · exact hE1 (List.mem_append_right _ hy)
-      refine ihB σ2 E K sB fB2 s2E hv1.le le_rfl ?_ (.inl hK) (.inr (.inr ⟨hv1, hK⟩)) ?_
+      refine ihB ts σ2 E K sB fB2 s2E hv1.le le_rfl ?_ (.inl hK) (.inr (.inr ⟨hv1, hK⟩)) ?_
       · rcases hE with hE | ⟨hE1, hE2, hE3⟩
         · exact .inl hE
         · exact .inr ⟨fun e => hE1 (List.mem_append_right _ e),

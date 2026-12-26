@@ -67,6 +67,14 @@ namespace Ring
 open Body (Trk)
 variable {Q β : Type*} [Fintype Q] {R : Ring Q} {blk : Sd Q → β}
 
+variable (R) in
+/-- the colouring of four tracks: `d` on `c1` and `c2`, `e` on `rr`, `f` on the fourth -/
+def phi4 (i : Fin 3) (d e f : Col) (t : Trk Q) : Col :=
+  if t = R.c1 i ∨ t = R.c2 i then d else if t = R.rr i then e else f
+
+theorem phi4_c1 (i : Fin 3) (d e f : Col) : R.phi4 i d e f (R.c1 i) = d := ite_eq_left (Or.inl rfl)
+theorem phi4_c2 (i : Fin 3) (d e f : Col) : R.phi4 i d e f (R.c2 i) = d := ite_eq_left (Or.inr rfl)
+
 namespace Sealed
 variable {i : Fin 3} {X : Finset (Sd Q)} (S : R.Sealed blk i X)
 include S
@@ -239,36 +247,42 @@ theorem cub : Occ.Cub (R.Hh i) (R.D4 blk i X) ((R.L i).tks X) ∅ := by
       · rintro rfl; exact hne k4.symm
       · rw [blk_ex h3.2, blk_ex k1]; exact congrArg some k3
 
-/-- **Four tracks.** -/
-theorem exc : Occ.Exc4 (R.Hh i) (R.D4 blk i X) ((R.L i).tks X) := by
-  have hev : ∀ e ∈ (R.D4 blk i X).E, Even ((R.D4 blk i X).bs ((R.D4 blk i X).blk e)) := by
-    intro e he
-    by_cases k : e = R.B.lk (R.a i) ∨ e = op (R.a i).nx
-    · rw [blk_none k, S.bs_none]; decide
-    · rcases mem_D4.1 he with h3 | h3 | h3
-      · exact absurd (Or.inl h3) k
-      · exact absurd (Or.inr h3) k
-      · rw [blk_ex h3.2, S.card_eq h3.1 h3.2]; exact S.even_supp h3.1 h3.2
-  have h10 : ((1, 0) : Col) ≠ (0, 1) := by decide
-  have h11 : ((1, 0) : Col) ≠ 0 := by decide
-  have h12 : ((0, 1) : Col) ≠ 0 := by decide
-  rcases Occ.Cub.five h10 h11 h12 S.cub ⟨_, S.c1U⟩ hev with ⟨φ, h⟩ | h
-  swap
-  · exact h
-  exfalso
+/-- all blocks of `D4` have even size -/
+theorem even_D4 : ∀ e ∈ (R.D4 blk i X).E, Even ((R.D4 blk i X).bs ((R.D4 blk i X).blk e)) := by
+  intro e he
+  by_cases k : e = R.B.lk (R.a i) ∨ e = op (R.a i).nx
+  · rw [blk_none k, S.bs_none]; decide
+  · rcases mem_D4.1 he with h3 | h3 | h3
+    · exact absurd (Or.inl h3) k
+    · exact absurd (Or.inr h3) k
+    · rw [blk_ex h3.2, S.card_eq h3.1 h3.2]; exact S.even_supp h3.1 h3.2
+
+/-- so the exception with three nodes is impossible -/
+theorem not_exc3 : ¬ Occ.Exc3 (R.Hh i) (R.D4 blk i X) ((R.L i).tks X) := by
+  intro h
+  obtain ⟨e, he, h2⟩ := h.odd
+  have := S.even_D4 e he
+  rw [h2] at this
+  exact absurd this (by decide)
+
+/-- a colouring that gives no block of `D4` the sum 0 is good at level `i` -/
+theorem good_of_ne {φ : Trk Q → Col} (h0 : ∀ t ∈ (R.L i).tks X, φ t ≠ 0)
+    (hp : ∀ t ∈ (R.L i).tks X, ∀ u ∈ (R.L i).tks X, R.Hh i t u → φ t ≠ φ u)
+    (hb : ∀ e ∈ (R.D4 blk i X).E, (R.D4 blk i X).S φ ((R.D4 blk i X).blk e) ≠ 0) :
+    (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks X) φ := by
   have hcr : φ (R.c2 i) ≠ φ (R.rr i) := by
-    have h1 := h.bl _ (mem_D4.2 (Or.inl rfl) : R.B.lk (R.a i) ∈ (R.D4 blk i X).E)
+    have h1 := hb _ (mem_D4.2 (Or.inl rfl) : R.B.lk (R.a i) ∈ (R.D4 blk i X).E)
     rw [blk_none (Or.inl rfl)] at h1
     rw [Occ.S_two S.ne_ends mem_none] at h1
     have h3 : (R.D4 blk i X).tr (op (R.a i).nx) = R.rr i := tr_sth i
     rw [h3] at h1
     exact col_add_ne_zero.1 h1
-  refine S.fl.no ⟨φ, h.ne0, ?_, ?_⟩
+  refine ⟨h0, ?_, ?_⟩
   · intro t ht u hu htu
     rcases htu with h1 | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact h.prop t ht u hu (Or.inl h1)
-    · exact h.prop t ht u hu (Or.inr (Or.inl ⟨h1, h2⟩))
-    · exact h.prop t ht u hu (Or.inr (Or.inr ⟨h1, h2⟩))
+    · exact hp t ht u hu (Or.inl h1)
+    · exact hp t ht u hu (Or.inr (Or.inl ⟨h1, h2⟩))
+    · exact hp t ht u hu (Or.inr (Or.inr ⟨h1, h2⟩))
     · rw [h1, h2]; exact hcr
     · rw [h1, h2]; exact hcr.symm
   · intro b
@@ -278,7 +292,7 @@ theorem exc : Occ.Exc4 (R.Hh i) (R.D4 blk i X) ((R.L i).tks X) := by
       have k4 : (R.L i).tr x = t := k2
       have k3 : blk x = b := k3
       have k5 : x ∈ X := S.fl.sat.mem_tks.1 (k4 ▸ h2 ht)
-      have k6 := h.bl x (mem_D4.2 (Or.inr (Or.inr ⟨k5, k1⟩)))
+      have k6 := hb x (mem_D4.2 (Or.inr (Or.inr ⟨k5, k1⟩)))
       rw [blk_ex k1, S.sum_eq k5 k1, k3] at k6
       exact k6
     · rintro ⟨t, ht⟩
@@ -292,24 +306,50 @@ theorem exc : Occ.Exc4 (R.Hh i) (R.D4 blk i X) ((R.L i).tks X) := by
       exact absurd k6 (by simp)
     · trivial
 
+/-- **A solution of `D4` is good at level `i`.** -/
+theorem good_of_sol {a b : Col} {φ : Trk Q → Col}
+    (h : (R.D4 blk i X).Sol (R.Hh i) ((R.L i).tks X) ∅ a b φ) :
+    (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks X) φ := S.good_of_ne h.ne0 h.prop h.bl
+
+/-- the same for a colouring that is only known to be good for "all blocks sum" -/
+theorem good_of_sum {φ : Trk Q → Col}
+    (h : (R.D4 blk i X).GoodOn (R.Hh i) (fun _ => .sum) ((R.L i).tks X) φ) :
+    (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks X) φ := by
+  refine S.good_of_ne h.ne0 h.prop fun e he => ?_
+  refine h.sum_ne rfl ⟨(R.D4 blk i X).tr e, ?_⟩ (Occ.supp_subset S.cub.tr_mem _)
+  rw [Occ.mem_supp, S.cub.cnt_eq_one he]
+  decide
+
+/-- **Four tracks**, if the set cannot be coloured. -/
+theorem exc_of (no : ¬ ∃ φ, (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks X) φ) :
+    Occ.Exc4 (R.Hh i) (R.D4 blk i X) ((R.L i).tks X) := by
+  have h10 : ((1, 0) : Col) ≠ (0, 1) := by decide
+  have h11 : ((1, 0) : Col) ≠ 0 := by decide
+  have h12 : ((0, 1) : Col) ≠ 0 := by decide
+  rcases Occ.Cub.five h10 h11 h12 S.cub ⟨_, S.c1U⟩ S.even_D4 with ⟨φ, h⟩ | h
+  · exact absurd ⟨φ, S.good_of_sol h⟩ no
+  · exact h
+
 /-- every exit has one partner -/
-theorem partner {e : Sd Q} (he : e ∈ X) (hex : e ∈ R.ex) : ∃ e' ∈ X, e' ∈ R.ex ∧
+theorem partner (hE : Occ.Exc4 (R.Hh i) (R.D4 blk i X) ((R.L i).tks X)) {e : Sd Q} (he : e ∈ X)
+    (hex : e ∈ R.ex) : ∃ e' ∈ X, e' ∈ R.ex ∧
     blk e' = blk e ∧ (R.L i).tr e' ≠ (R.L i).tr e ∧ ¬ R.Hh i ((R.L i).tr e) ((R.L i).tr e') ∧
     ∀ x ∈ X, x ∈ R.ex → blk x = blk e → x = e ∨ x = e' := by
-  obtain ⟨e', h1, h2, h3, h4, h5⟩ := Occ.Cub.exc4_partner S.cub S.exc
+  obtain ⟨e', h1, h2, h3, h4, h5⟩ := Occ.Cub.exc4_partner S.cub hE
     (mem_D4.2 (Or.inr (Or.inr ⟨he, hex⟩)) : e ∈ (R.D4 blk i X).E)
   rw [blk_ex hex] at h2
   obtain ⟨k1, k2, k3⟩ := blk_some h1 h2
   refine ⟨e', k1, k2, k3, h3, h4, fun x hx hx1 hx2 => ?_⟩
   exact h5 x (mem_D4.2 (Or.inr (Or.inr ⟨hx, hx1⟩))) (by rw [blk_ex hex, blk_ex hx1, hx2])
 
-/-- **The colouring of a sealed set** with `c1` and `c2` in one axis. -/
-theorem four {d e f : Col} (hd : d ≠ 0) (he : e ≠ 0) (hf : f ≠ 0) (hde : d ≠ e) (hdf : d ≠ f)
-    (hef : e ≠ f) : ∃ φ : Trk Q → Col, φ (R.c1 i) = d ∧ φ (R.c2 i) = d ∧
-      (∀ t ∈ (R.L i).tks X, φ t ≠ 0) ∧
-      (∀ t ∈ (R.L i).tks X, ∀ u ∈ (R.L i).tks X, (R.L i).Adj t u → φ t ≠ φ u) ∧
-      ∀ x ∈ X, x ∈ R.ex → ∑ t ∈ (R.D blk i).supp (blk x), φ t ≠ 0 := by
-  let φ : Trk Q → Col := fun t => if t = R.c1 i ∨ t = R.c2 i then d else if t = R.rr i then e else f
+/-- **The colouring of a sealed set with four tracks**, `c1` and `c2` in one axis. -/
+theorem four (hE : Occ.Exc4 (R.Hh i) (R.D4 blk i X) ((R.L i).tks X)) {d e f : Col} (hd : d ≠ 0)
+    (he : e ≠ 0) (hf : f ≠ 0) (hde : d ≠ e) (hdf : d ≠ f) (hef : e ≠ f) :
+    (∀ t ∈ (R.L i).tks X, R.phi4 i d e f t ≠ 0) ∧
+      (∀ t ∈ (R.L i).tks X, ∀ u ∈ (R.L i).tks X, (R.L i).Adj t u →
+        R.phi4 i d e f t ≠ R.phi4 i d e f u) ∧
+      ∀ x ∈ X, x ∈ R.ex → ∑ t ∈ (R.D blk i).supp (blk x), R.phi4 i d e f t ≠ 0 := by
+  let φ : Trk Q → Col := R.phi4 i d e f
   have n1 := S.fl.loop
   have n2 := S.rr_c1
   have n3 := rr_ne (R := R) i
@@ -317,7 +357,7 @@ theorem four {d e f : Col} (hd : d ≠ 0) (he : e ≠ 0) (hf : f ≠ 0) (hde : d
   have key : ∀ t ∈ (R.L i).tks X, ∀ u ∈ (R.L i).tks X, φ t = φ u → t = u ∨
       (t = R.c1 i ∧ u = R.c2 i) ∨ (t = R.c2 i ∧ u = R.c1 i) := by
     intro t ht u hu h
-    simp only [φ] at h
+    simp only [φ, phi4] at h
     by_cases a1 : t = R.c1 i ∨ t = R.c2 i <;> by_cases a2 : u = R.c1 i ∨ u = R.c2 i
     · rcases a1 with rfl | rfl <;> rcases a2 with rfl | rfl <;> simp
     · rw [ite_eq_left a1, ite_eq_right a2] at h
@@ -334,11 +374,11 @@ theorem four {d e f : Col} (hd : d ≠ 0) (he : e ≠ 0) (hf : f ≠ 0) (hde : d
       · rw [ite_eq_left b1, ite_eq_right b2] at h; exact absurd h hef
       · rw [ite_eq_left b2, ite_eq_right b1] at h; exact absurd h.symm hef
       · push Not at a1 a2
-        exact Or.inl (two_out S.exc.card S.c1U S.c2U S.rU n1 n2.symm n3.symm ht hu a1.1 a1.2 b1
+        exact Or.inl (two_out hE.card S.c1U S.c2U S.rU n1 n2.symm n3.symm ht hu a1.1 a1.2 b1
           a2.1 a2.2 b2)
-  refine ⟨φ, ite_eq_left (Or.inl rfl), ite_eq_left (Or.inr rfl), ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro t _
-    simp only [φ]
+    unfold phi4
     split_ifs <;> assumption
   · intro t ht u hu h1 h2
     rcases key t ht u hu h2 with h3 | h3
@@ -346,7 +386,7 @@ theorem four {d e f : Col} (hd : d ≠ 0) (he : e ≠ 0) (hf : f ≠ 0) (hde : d
     · exact S.noboth ht hu h1 (by unfold Ext; tauto)
   · intro x hx hx1
     rw [← S.sum_eq hx hx1]
-    obtain ⟨y, h1, h2, h3, h4, h5, h6⟩ := S.partner hx hx1
+    obtain ⟨y, h1, h2, h3, h4, h5, h6⟩ := S.partner hE hx hx1
     have hne : x ≠ y := by rintro rfl; exact h4 rfl
     have h7 : ∀ z, (z ∈ (R.D4 blk i X).E ∧ (R.D4 blk i X).blk z = some (blk x)) ↔
         (z = x ∨ z = y) := by

@@ -436,10 +436,51 @@ def Ar (a : Sd Q) : Finset (Sd Q) := univ.filter fun s => s.1 ∈ S.An a ∨ s =
 
 theorem mem_Ar {a s : Sd Q} : s ∈ S.Ar a ↔ s.1 ∈ S.An a ∨ s = a.nx ∨ s = op a.nx := by simp [Ar]
 
+/-- a step by a link of the body that avoids the quad `p` -/
+def _root_.RightAngle.Body.StepOff (B : Body Q) (p x y : Q) : Prop :=
+  ∃ u : Sd Q, u.1 = x ∧ (B.lk u).1 = y ∧ x ≠ p ∧ y ≠ p
+
+/-- the arm read from the links of the body: the third side, and the quads joined to its partner by links
+that avoid the quad of `a` -/
+theorem mem_Ar_iff {a s : Sd Q} (ha : a.1 ∈ S.region q) : s ∈ S.Ar a ↔ s = a.nx ∨ s = op a.nx ∨
+    ((S.rb q).lk a.nx ≠ a.nx ∧
+      Relation.EqvGen ((S.rb q).StepOff a.1) ((S.rb q).lk a.nx).1 s.1) := by
+  have k1 : ∀ t : Sd Q, t.1 ∈ S.region q → ∀ x, Relation.ReflTransGen (S.Av a.1) t.1 x →
+      x ∈ S.region q ∧ Relation.EqvGen ((S.rb q).StepOff a.1) t.1 x := by
+    intro t ht x hx
+    induction hx with
+    | refl => exact ⟨ht, .refl _⟩
+    | @tail b c _ h5 ih =>
+      obtain ⟨⟨u, w, k1, rfl, rfl⟩, k2, k3⟩ := h5
+      have k4 := rb_lk ih.1 k1
+      exact ⟨region_out _ _ k1 ih.1, ih.2.trans _ _ _ (.rel _ _ ⟨u, rfl, by rw [k4], k2, k3⟩)⟩
+  have k2 : ∀ x y, Relation.EqvGen ((S.rb q).StepOff a.1) x y → Relation.ReflTransGen (S.Av a.1) x y := by
+    intro x y h
+    induction h with
+    | rel x y h =>
+      obtain ⟨u, rfl, rfl, k2, k3⟩ := h
+      by_cases k1 : (S.rb q).lk u = u
+      · rw [k1]
+      · exact .single ⟨⟨u, _, (rb_ne k1).2, rfl, rfl⟩, k2, k3⟩
+    | refl x => exact .refl
+    | symm x y _ ih => exact rtg_symm (fun _ _ => Av.symm) ih
+    | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
+  have key : s.1 ∈ S.An a ↔ ((S.rb q).lk a.nx ≠ a.nx ∧
+      Relation.EqvGen ((S.rb q).StepOff a.1) ((S.rb q).lk a.nx).1 s.1) := by
+    rw [mem_An]
+    constructor
+    · rintro ⟨t, h1, h2⟩
+      have h3 : (S.rb q).lk a.nx = t := rb_lk ha h1
+      rw [h3]
+      exact ⟨(S.glue_ne h1.1).symm, (k1 t (region_out _ _ h1 ha) _ h2).2⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨_, (rb_ne h1).2, k2 _ _ h2⟩
+  rw [mem_Ar, key]; tauto
+
 /-! ## The ring of a region of kind (R) -/
 
 theorem exists_ring (hq : ¬ S.Straight q) (hR : S.KindR (S.region q)) :
-    ∃ R : Ring Q, Rep S (S.region q) R := by
+    ∃ R : Ring Q, Rep S (S.region q) R ∧ R.B = S.rb q ∧ ∀ i, R.arm i = S.Ar (R.a i) := by
   obtain ⟨hin, h4, h3⟩ := hR
   obtain ⟨p1, m1, p2, m2, p3, m3, n1, n2, n3⟩ := Finset.two_lt_card.1 (Nat.lt_of_succ_le h3)
   have get : ∀ p ∈ (S.region q).filter (S.PassedStraight (S.region q)), ∃ a, a.1 = p ∧ S.TQ q a :=
@@ -543,25 +584,30 @@ theorem exists_ring (hq : ¬ S.Straight q) (hR : S.KindR (S.region q)) :
         · exact absurd ((mem_Ar (s := s.nx)).2 (Or.inl h)) hs'
         · rw [h]; rfl
         · rw [h]; rfl }
-  refine ⟨R, rfl, fun s t h hs => rb_lk hs h, fun s h => S.parity _ _ (rb_ne h).2.1, mex,
-    region_ns hq, fun i => (T i).conn hq⟩
+  exact ⟨R, ⟨rfl, fun s t h hs => rb_lk hs h, fun s h => S.parity _ _ (rb_ne h).2.1, mex,
+    region_ns hq, fun i => (T i).conn hq⟩, rfl, fun _ => rfl⟩
+
+/-- A painting as wanted has no bad block. -/
+theorem fit_bad {β : Type*} {blk : Sd Q → β} {R : Ring Q} (H : Rep S (S.region q) R)
+    {f : Sd Q → Col × Col} (h : R.Fit S (S.region q) blk f) :
+    bad S.nd S.ex (spS f) (S.region q) blk = 0 := by
+  refine bad_zero fun p hp hp' => ?_
+  have he : ∀ x, x ∈ R.ex ↔ x ∈ S.ex ∧ S.nd x = S.region q := fun x => by
+    rw [H.ex, mem_ex, nd_iff]
+  have h1 := h.2.2 (blk p) ⟨p, (he p).2 ⟨hp, hp'⟩, rfl⟩
+  convert h1 using 1
+  ext x
+  refine Iff.trans ?_ Ring.mem_fil.symm
+  rw [mem_blockOf, he]; tauto
 
 /-- **Proposition R** (Proposition 8). -/
 theorem prop8 (S : QuadComplex Q) : S.Prop8 := by
   intro q hq hR blk
-  obtain ⟨R, H⟩ := exists_ring hq hR
-  obtain ⟨f, f1, f2, f3⟩ := Ring.goal (blk := blk) H
-  refine ⟨brk (S.region q) f, spS f, ⟨f, f1, rfl, fun _ _ => rfl⟩, ?_⟩
-  have hbad : bad S.nd S.ex (spS f) (S.region q) blk = 0 := by
-    refine bad_zero fun p hp hp' => ?_
-    have he : ∀ x, x ∈ R.ex ↔ x ∈ S.ex ∧ S.nd x = S.region q := fun x => by
-      rw [H.ex, mem_ex, nd_iff]
-    have h1 := f3 (blk p) ⟨p, (he p).2 ⟨hp, hp'⟩, rfl⟩
-    convert h1 using 1
-    ext x
-    refine Iff.trans ?_ Ring.mem_fil.symm
-    rw [mem_blockOf, he]; tauto
-  rw [hbad]; omega
+  obtain ⟨R, H, _⟩ := exists_ring hq hR
+  obtain ⟨f, hf⟩ := Ring.goal (blk := blk) H
+  refine ⟨brk (S.region q) f, spS f, ⟨f, hf.1, rfl, fun _ _ => rfl⟩, ?_⟩
+  have h2 := hf.2.1
+  rw [fit_bad H hf]; omega
 
 end QuadComplex
 

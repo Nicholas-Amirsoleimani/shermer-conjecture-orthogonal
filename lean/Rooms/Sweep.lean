@@ -395,9 +395,12 @@ theorem Inv.floorStep (hfl : c.X E < c.X (σ0 E)) : ∃ C', c.Inv σ0 (insert E 
             · simp at hy; subst hy; exact lt_asymm e1 hy'
           · exact absurd (hBG y hy) (not_le.2 (hy'.trans e2))
 
-/-- A horizontal ceiling: the chain under it is cut into quads. -/
-theorem Inv.ceilStep (hce : c.X (σ0 E) < c.X E)
-    (IH : ∀ σ' C', c.Inv σ0 (insert E D) σ' C' → c.Cuttable σ') : c.Cuttable σ := by
+/-- A horizontal ceiling `E → σ0 E`: which chain `l` lies under it, and that it is enough to know `P` for the
+state after the ceiling. -/
+theorem Inv.ceilRun {P : Equiv.Perm W → List (W × List W) → Prop} (hP : c.Runs P)
+    (ts : List (W × List W)) (hce : c.X (σ0 E) < c.X E) :
+    ∃ l ∈ C, (∀ H ∈ l.head?, c.X H ≤ c.X (σ0 E)) ∧ (∀ R ∈ l.getLast?, c.X E ≤ c.X R) ∧
+      ((∀ σ' C', c.Inv σ0 (insert E D) σ' C' → P σ' ts) → P σ ((E, l) :: ts)) := by
   set G := σ0 E with hG
   have hGE : G ≠ E := hL.ne E
   have hsG : σ0.symm G = E := by simp [hG]
@@ -474,7 +477,9 @@ theorem Inv.ceilStep (hce : c.X (σ0 E) < c.X E)
     lt_of_le_of_ne hHG fun e => hGl (hL.injX e ▸ hHl)
   have hXR : E ∉ l → c.X E < c.X R := fun hEl =>
     lt_of_le_of_ne hER fun e => hEl (hL.injX e.symm ▸ hRl)
-  refine ceil hL.injX (h.mtn l hl E hE) σ E G hs (h.fol l hl) (h.new E hE) le_rfl hWG.ge ?_ ?_
+  refine ⟨l, hl, fun K hK => by rw [Option.mem_unique hK hH]; exact hHG,
+    fun K hK => by rw [Option.mem_unique hK hR]; exact hER, fun IH => ?_⟩
+  refine run hP hL.injX (h.mtn l hl E hE) ts σ E G hs (h.fol l hl) (h.new E hE) le_rfl hWG.ge ?_ ?_
     (.inl ⟨hWG.symm, hce⟩) ?_
   · by_cases hEl : E ∈ l
     · exact .inl (hElast hEl)
@@ -731,6 +736,13 @@ theorem Inv.ceilStep (hce : c.X (σ0 E) < c.X E)
         · rintro ⟨⟨y, hy, hy'⟩, _⟩
           exact h2 l hl ⟨⟨H, hHl, (hA1 y hy).1.trans_lt hy'⟩, R, hRl, e2.trans_le hER⟩
         · exact hBx
+
+/-- A horizontal ceiling: the chain under it is cut into quads. -/
+theorem Inv.ceilStep (hce : c.X (σ0 E) < c.X E)
+    (IH : ∀ σ' C', c.Inv σ0 (insert E D) σ' C' → c.Cuttable σ') : c.Cuttable σ := by
+  obtain ⟨l, _, _, _, h1⟩ := Inv.ceilRun (P := fun σ _ => c.Cuttable σ) hL h hE hmin
+    ⟨fun _ _ _ _ _ _ h => h, fun _ _ _ _ _ _ _ _ _ _ _ hg h => Cuttable.step hg h⟩ [] hce
+  exact h1 IH
 
 end Step
 

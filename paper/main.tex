@@ -58,7 +58,7 @@
 \author{Nicholas Amirsoleimani}
 \address{Independent researcher}
 \email{namir@berkeley.edu}
-\date{23 December 2026}
+\date{26 December 2026}
 \subjclass[2020]{Primary 68U05; Secondary 05C10, 05C15, 52C99}
 \keywords{Art gallery theorem, orthogonal polygon, holes, vertex guards, convex
 quadrilateralization, coloring}
@@ -72,8 +72,9 @@ we partition the polygon into convex quadrilaterals and color its vertices with 
 but now a vertex may carry more than one color. We show that every quadrilateral can see all
 four colors at the cost of one additional color for each hole. The proof is by induction. We
 remove a connected group of branching quadrilaterals, color the remaining parts inductively,
-and use the $24$ permutations of the colors to fit them back together. The proof does not
-depend on any computation, and the theorem has been verified in the proof assistant Lean.
+and use the $24$ permutations of the colors to fit them back together. The proof also gives an
+algorithm that finds the guards in $O(n\log n)$ time. The argument does not
+depend on any computation, and the bound $\floor{(n+h)/4}$ has been verified in the proof assistant Lean.
 \end{abstract}
 
 \maketitle
@@ -199,6 +200,7 @@ Section & Statement & Content & Uses\\
 \ref{sec:tree} & Proposition~\ref{prop:T} & regions without a cycle & \ref{lem:greedy}, \ref{lem:sealed}, \ref{lem:four}, \ref{lem:parity}, \ref{lem:roots}, \ref{lem:signs}, plane\\
 \ref{sec:ring} & Proposition~\ref{prop:R} & regions with a cycle & \ref{lem:greedy}, \ref{lem:sealed}, \ref{lem:four}, \ref{lem:close}, \ref{lem:hinge}\\
 \ref{sec:limit} & & polygons not in general position & limit argument\\
+\ref{sec:algorithm} & Theorem~\ref{thm:algorithm} & the guards in time $O(n\log n)$ & the whole proof\\
 \hline
 \end{tabular}
 \end{table}
@@ -207,6 +209,8 @@ Section & Statement & Content & Uses\\
 The quadrilateralization and the use of the rarest color are classical, and other ingredients have precedents as well. Labelings in which a vertex may carry several colors go back to Hoffmann and Kriegel \cite{HK93,HK96}, who speak of colored pebbles. \.{Z}yli\'nski \cite{Zylinski06} splits vertices, which comes to the same thing, and matches colorings of parts by permuting colors; Jo and Kaul \cite{JoKaul} duplicate vertices. The tracks are the ``S-paths'' of Hoffmann and Kriegel \cite[pp.~5--6]{HK93}. For quadrangulations of the plane, Berman and Shank \cite{BermanShank79} proved that a coloring of the corners with four colors is the same as a choice of three values for the tracks, different at crossings (we cite this as stated in \cite[Corollary~6]{NNO16}). Nakamoto, Noguchi, and Ozeki \cite[Theorem~2]{NNO16} proved the corresponding result on surfaces, where a condition for closed curves is added. For $h=0$, O'Rourke \cite[Theorem~3.2]{ORourke87} characterized the dual graphs: they are the trees with degrees at most four in which no two nodes of degree four are joined by a path of (zero or more) nodes of degree three. The ``charges'' of diagonals in that proof play the same role as our loads in Section~\ref{sec:regions}.
 
 As far as we know, the following are new: the shape of the regions for polygons with holes, where quads in which a path turns are included (Proposition~\ref{prop:regions}); the exact cost of a corridor and the averaging over the permutations, which reduce the conjecture to a statement about one region at a time (Lemmas~\ref{lem:corridor} and~\ref{lem:takeout}); and the conditions that the blocks impose on the tracks, together with their solution (Sections~\ref{sec:tracks} to~\ref{sec:ring}).
+
+The proof shows not only that the guards exist but also how to find them. Section~\ref{sec:algorithm} describes this as an algorithm and shows that it runs in $O(n\log n)$ time.
 
 Sections~\ref{sec:tracks} to~\ref{sec:ring} use nothing from Sections~\ref{sec:cut} and~\ref{sec:regions}, and Section~\ref{sec:lists} can be read on its own. The paper is self-contained.
 
@@ -1086,6 +1090,8 @@ For every $\varepsilon=1/m$ with $m$ large there is a set of at most $\floor{(n+
 and is seen there from a corner in $A$, and one $a\in A$ occurs infinitely often. The segments from $a$ in $P_\varepsilon$ to $x$ lie in $P_\varepsilon$ and converge to the segment $ax$; since every point outside $P$ has a neighborhood that is outside $P_\varepsilon$ for all small $\varepsilon$, the segment $ax$ lies
 in $P$. A point of the boundary of $P$ is a limit of inner points $x_m$ of $P$, because $P$ is the closure of its interior; infinitely many of them are seen from one $a\in A$, and $P$ is closed. So $A$ guards $P$. This completes the proof of Theorem~\ref{thm:main}.\qed
 %=====================================================================
+\input{sec11}
+%=====================================================================
 \section{Remarks}\label{sec:remarks}
 
 \subsection*{Sharpness}
@@ -1108,9 +1114,9 @@ So for every $h>0$ the bound of Theorem~\ref{thm:main} is attained, with $n=7h$ 
 
 \input{figs/fig_sharp}
 
-\subsection*{Open questions}
-(1) For polygons whose edges may have any direction it is conjectured that $\floor{(n+h)/3}$ vertex guards suffice \cite[Conjecture~5.1]{ORourke87}; this conjecture, too, is usually attributed to Shermer. This is known for $h=1$ (Aggarwal, Shermer; see \cite[Theorem~5.4]{ORourke87}). For guards that
-may stand anywhere the bound $\floor{(n+h)/3}$ is a theorem of Bjorling-Sachs and Souvaine \cite{BSS95} and of Hoffmann, Kaufmann, and Kriegel \cite{HKK91}. For vertex guards the case $h\ge2$ is open, to our knowledge. Our proof does not carry over directly: in a triangulation there
+\subsection*{Related questions}
+(1) For polygons whose edges may have any direction it was conjectured that $\floor{(n+h)/3}$ vertex guards suffice \cite[Conjecture~5.1]{ORourke87}; this conjecture, too, is usually attributed to Shermer. For $h=1$ it was proved by Aggarwal and by Shermer, see \cite[Theorem~5.4]{ORourke87}, and for every $h$ we prove it in the preprint \cite{AnyWalls}. For guards that
+may stand anywhere the bound $\floor{(n+h)/3}$ is a theorem of Bjorling-Sachs and Souvaine \cite{BSS95} and of Hoffmann, Kaufmann, and Kriegel \cite{HKK91}. The proof given here does not carry over directly: in a triangulation there
 are no opposite sides, so there are no tracks, and the count of angles in Section~\ref{sec:regions} uses the right angles of $P$.
 
 (2) In terms of $n$ alone Theorem~\ref{thm:main} gives $\floor{(5n-4)/16}$. Hoffmann's conjecture \cite{Hoffmann94} that $\floor{2n/7}$ vertex guards suffice for every orthogonal polygon with holes remains open. Hoffmann and Kriegel \cite[Conjecture~4.2]{HK93} stated a coloring conjecture with
@@ -1123,6 +1129,8 @@ These two parts were tested on abstract regions only. Among $500{,}000$ regions 
 $1{,}000{,}000$ random regions with a cycle, and a second program ran through Steps~1 to~9 for $1{,}093{,}462$ regions that had been made for this purpose. A program that follows an older version of the proof was run $1{,}464{,}032$ times, each time for a polygon with one of its quadrilateralizations, and an exact test showed that the guards it computes see the whole polygon. No failure was found. The sets
 in \eqref{eq:witness} were computed exactly, for the joined polygons, too.
 
+The program used for the $20{,}000$ polygons finds the fair assignments by a search; it is not the algorithm of Section~\ref{sec:algorithm}. A program that follows Section~\ref{sec:algorithm} is in the folder \texttt{algorithm} of the repository named in Section~\ref{sec:lean}. It was run on $788{,}302$ random polygons with up to $544$ corners and up to $135$ holes, and an exact test showed each time that the guards see the whole polygon; for $280{,}070$ of these polygons it placed exactly $\floor{(n+h)/4}$ guards. For $2{,}019{,}878$ more polygons, with $220{,}434{,}750$ corners altogether, the numbers of guards and of breaks were checked, and every point only for $4{,}976$ of them. It was also run on $1{,}001{,}961$ random complexes without coordinates, and on $1{,}441{,}797$ complexes and regions made so that the rare cases of Sections~\ref{sec:tree} and~\ref{sec:ring} occur, too. No failure was found.
+
 %=====================================================================
 \section{Formal verification}\label{sec:lean}
 
@@ -1130,7 +1138,9 @@ Theorem~\ref{thm:main} has been proved in Lean~4 \cite{Lean4} with the library M
 these corners such that every point of $P$ is joined to one of them by a segment in $P$.} It is not assumed that $P$ is connected or in general position. If $P$ is connected, this is Theorem~\ref{thm:main}; if not, $h$ is the number of the boundary polygons minus one. Nothing in the formal proof is left open; its only axioms are the three standard ones of Lean, \texttt{propext}, \texttt{Classical.choice}
 and \texttt{Quot.sound}, and it was replayed by Lean's separate checker. What remains to be judged by a reader is whether the formal statement says the same as Theorem~\ref{thm:main}; for this only one short file with the definitions has to be read. The files are at \url{https://github.com/Nicholas-Amirsoleimani/shermer-conjecture-orthogonal}, in the folder \texttt{lean}; the short file is \texttt{Rooms/Statement.lean}.
 
-So Lean verifies the theorem, but not every sentence of this paper. The formal proof has two halves, which meet in Theorem~\ref{thm:breaks}, stated for abstract complexes. The first half follows Sections~\ref{sec:cut}, \ref{sec:regions} and~\ref{sec:limit}. Lemma~\ref{lem:cut}, the sweep and the proof of \eqref{eq:cover} are translations of the formal proof. Links are defined there as
+Lean also verifies that the guards can be computed in polynomial time, but not the bound of Theorem~\ref{thm:algorithm}. The formal statement is this. \emph{There are a program and constants $c$ and $d$ such that, for every $h$ and every $P$ as above, the program stops after at most $c\,n^d$ steps, and its output is a list of at most $\floor{(n+h)/4}$ corners that guard $P$.} It speaks about programs for a small random access machine, which is defined in the file \texttt{Algorithm/Machine.lean}. Every instruction and every test is one step. The corners are numbered, one boundary polygon after the other and in cyclic order, and the input consists of the number $h+1$ and the numbers of corners of these polygons. The program can ask which of two corners has the smaller abscissa and which has the smaller height, and it learns nothing else about the coordinates. No step may produce a number larger than $c\,n^d$. The constants $c$ and $d$ are not worked out. The formal proof builds the program, but this is neither the program in the folder \texttt{algorithm} nor the method of Section~\ref{sec:algorithm} step by step: it follows the formal proof described below, tests several colorings for every region, and goes through plain lists again and again. So Section~\ref{sec:algorithm} itself has not been checked by Lean.
+
+So Lean verifies Theorem~\ref{thm:main}, but not every sentence of this paper. The formal proof has two halves, which meet in Theorem~\ref{thm:breaks}, stated for abstract complexes. The first half follows Sections~\ref{sec:cut}, \ref{sec:regions} and~\ref{sec:limit}. Lemma~\ref{lem:cut}, the sweep and the proof of \eqref{eq:cover} are translations of the formal proof. Links are defined there as
 the segments that are brought in and taken out by exchanges, so the paragraph ``Links and fans'' has no counterpart; angles are replaced by counts; and general position is reached by one explicit displacement of the edges.
 
 In the second half Theorem~\ref{thm:breaks} is proved by the induction of Section~\ref{sec:induction}, but every straight quad is treated as a piece of its own, and there are no corridors. Therefore the words ``and never with fewer'' in Lemma~\ref{lem:corridor} and the proof that the smaller complexes are in $\cC$ have no counterpart. That the blocks do not cross is derived from the number of
@@ -1139,8 +1149,8 @@ smallest sets without a fair assignment, the blocks $B_i$, four tracks, one comm
 
 %=====================================================================
 \section*{Use of artificial intelligence}
-The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the proof, for the programs and the formal proof, and in writing the text. The theorem has been verified in Lean
-(Section~\ref{sec:lean}), so its correctness does not rest on the judgment of a person or of a language model; what remains to be judged is whether the formal statement says what it should. The author takes responsibility for the content.
+The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the proof, for the programs and the formal proof, and in writing the text. Theorem~\ref{thm:main} has been verified in Lean
+(Section~\ref{sec:lean}), so its correctness does not rest on the judgment of a person or of a language model; what remains to be judged is whether the formal statement says what it should. The time bound of Theorem~\ref{thm:algorithm} has not been verified in Lean. The author takes responsibility for the content.
 
 \bibliographystyle{amsplain}
 \bibliography{refs}

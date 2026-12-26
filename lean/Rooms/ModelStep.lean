@@ -134,8 +134,22 @@ variable [Fintype W]
 theorem fin4 (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by
   fin_cases i <;> simp
 
+/-- One more quad `E, σ E, R, σ R` in front of a model `M`, and how the new model `M'` is made: `ι none` is
+the new quad, `ι (some q)` the old quad `q`. -/
 theorem Model.step {σ : Equiv.Perm W} {E R : W} (h : c.Good E (σ E) R (σ R))
-    (M : Model c (σ * Equiv.swap E R)) : Nonempty (Model c σ) := by
+    (M : Model c (σ * Equiv.swap E R)) : ∃ (M' : Model c σ) (ι : Option M.Q → M'.Q),
+      Function.Bijective ι ∧
+      (∀ i, M'.cw (ι none, i) = ![E, σ E, R, σ R] i) ∧
+      (∀ s : Sd M.Q, M'.cw (ι (some s.1), s.2) = M.cw s) ∧
+      M'.use E = some (ι none, 0) ∧ M'.use R = some (ι none, 2) ∧
+      (∀ F, F ≠ E → F ≠ R → M'.use F = (M.use F).map fun s => (ι (some s.1), s.2)) ∧
+      M'.C.glue (ι none, 0) = none ∧ M'.C.glue (ι none, 2) = none ∧
+      M'.C.glue (ι none, 1) = ((M.use R).map fun s => (ι (some s.1), s.2)) ∧
+      M'.C.glue (ι none, 3) = ((M.use E).map fun s => (ι (some s.1), s.2)) ∧
+      (∀ s, M.use E = some s → M'.C.glue (ι (some s.1), s.2) = some (ι none, 3)) ∧
+      (∀ s, M.use R = some s → M'.C.glue (ι (some s.1), s.2) = some (ι none, 1)) ∧
+      (∀ s, M.use E ≠ some s → M.use R ≠ some s →
+        M'.C.glue (ι (some s.1), s.2) = (M.C.glue s).map fun t => (ι (some t.1), t.2)) := by
   classical
   have hER := h.ne
   have hGL := h.w_ne
@@ -185,7 +199,12 @@ theorem Model.step {σ : Equiv.Perm W} {E R : W} (h : c.Good E (σ E) R (σ R))
     tile := ?_
     mono := ?_
     label := ?_
-    colour := ?_ }⟩
+    colour := ?_ }, id, Function.bijective_id, fun _ => rfl, cs, uE, uR, uF, g0, g2, g1, g3,
+    fun s hs => by change C'.glue (sh s) = _; rw [gs, ite_eq_left hs]; rfl,
+    fun s hs => by
+      change C'.glue (sh s) = _
+      rw [gs, ite_eq_right (fun e : M.use E = some s => huv s e hs), ite_eq_left hs]; rfl,
+    fun s h1 h2 => by change C'.glue (sh s) = _; rw [gs, ite_eq_right h1, ite_eq_right h2]; rfl⟩
   · intro q
     cases q with
     | none => exact h
@@ -515,7 +534,7 @@ theorem Cuttable.model {σ : Equiv.Perm W} (h : c.Cuttable σ) : Nonempty (Model
   obtain ⟨S, hS⟩ := h
   induction hS with
   | nil => exact Model.start
-  | cons h _ ih => exact ih.elim fun M => M.step h
+  | cons h _ ih => exact ih.elim fun M => (M.step h).elim fun M' _ => ⟨M'⟩
 
 end Pos
 end Rooms

@@ -51,6 +51,27 @@ theorem sub_ends {Z : Finset V} {t : V} (ht : t ∈ Z) : (D.sub Z).ends t = D.en
   · tauto
   · rintro ⟨h1, rfl⟩; exact ⟨⟨h1, ht⟩, rfl⟩
 
+theorem sub_cnt {Z : Finset V} {t : V} (ht : t ∈ Z) (b : β) : (D.sub Z).cnt b t = D.cnt b t := by
+  unfold cnt
+  congr 1
+  ext e
+  simp only [mem_filter, mem_sub]
+  constructor
+  · rintro ⟨⟨h1, _⟩, h2⟩; exact ⟨h1, h2⟩
+  · rintro ⟨h1, h2, h3⟩; exact ⟨⟨h1, by rw [h2]; exact ht⟩, h2, h3⟩
+
+theorem supp_sub {Z : Finset V} {b : β} (hb : D.supp b ⊆ Z) : (D.sub Z).supp b = D.supp b := by
+  ext t
+  constructor
+  · intro ht
+    obtain ⟨e, he, h1, _⟩ := (D.sub Z).exists_of_mem_supp ht
+    have h2 : t ∈ Z := h1 ▸ (mem_sub.1 he).2
+    rw [mem_supp, sub_cnt h2] at ht
+    exact D.mem_supp.2 ht
+  · intro ht
+    rw [mem_supp, sub_cnt (hb ht)]
+    exact D.mem_supp.1 ht
+
 theorem supp_even {b : β} (h : Even (D.bs b)) : Even (D.supp b).card := by
   have h1 : D.bs b = ∑ t ∈ D.E.image D.tr, D.cnt b t := by
     unfold bs
@@ -145,6 +166,36 @@ theorem Sat.dbl_empty (b : β) : D.dbl b ∩ Z = ∅ := by
   rw [D.mem_dbl.1 ht.1] at h3
   omega
 
+/-- A solution of the system on a saturated set `Z` is good for `Z`, with the first choice of what is
+asked of the blocks. -/
+theorem Sat.good_of_sol {Adj : V → V → Prop} {R : Finset V} {a b : Col} {phi : V → Col}
+    (hs : (D.sub Z).Sol Adj Z R a b phi) : D.GoodOn Adj D.kind0 Z phi := by
+  refine ⟨hs.ne0, hs.prop, fun b => ?_⟩
+  unfold Occ.kind0
+  split_ifs with hb
+  · intro _ hbU
+    rw [← h.S_eq h2 phi hbU]
+    obtain ⟨t, htb⟩ := hb
+    obtain ⟨e, he, rfl, rfl⟩ := D.exists_of_mem_supp htb
+    exact hs.bl e (Occ.mem_sub.2 ⟨he, hbU htb⟩)
+  · intro hb'
+    rw [h.dbl_empty h2] at hb'
+    simp at hb'
+
+/-- The same for a coloring of the system on `Z` that is good for "all blocks sum". -/
+theorem Sat.good_of_sum {Adj : V → V → Prop} {phi : V → Col}
+    (hs : (D.sub Z).GoodOn Adj (fun _ => .sum) Z phi) : D.GoodOn Adj D.kind0 Z phi := by
+  refine ⟨hs.ne0, hs.prop, fun b => ?_⟩
+  unfold Occ.kind0
+  split_ifs with hb
+  · intro _ hbU
+    have h3 := supp_sub hbU
+    have h4 := hs.bc b (by rw [h3]; exact hb) (by rw [h3]; exact hbU)
+    rwa [h3] at h4
+  · intro hb'
+    rw [h.dbl_empty h2] at hb'
+    simp at hb'
+
 end Sat
 
 /-- If the blocks ask as much as `t` has ends, every end lies in a block of kind `sum` whose
@@ -190,6 +241,43 @@ structure Stuck (U : Finset V) : Prop where
 
 variable {S} {blk}
 
+/-- If every track of `U` has at least three conditions in `U`, then `U` is tight and saturated, and the
+system on `U` is a rooted one without roots. -/
+theorem stuck_of_three (hev : ∀ b, Even ((S.occ blk).bs b)) {U : Finset V} (hUT : U ⊆ S.T)
+    (hne : U.Nonempty)
+    (hk : ∀ t ∈ U, 3 ≤ S.dg U t + ((S.occ blk).rel (S.occ blk).kind0 U t).card) :
+    S.Tight U ∧ (∀ t ∈ U, S.w U t = 3) ∧ (S.occ blk).Sat U ∧
+      Occ.Cub S.Adj ((S.occ blk).sub U) U ∅ := by
+  set D := S.occ blk with hD
+  have h2 : ∀ t, (D.ends t).card ≤ 2 := S.ends_card_le blk
+  have hrel : ∀ t, (D.rel D.kind0 U t).card ≤ S.o t := D.rel_card_le _ U
+  have hw : ∀ t ∈ U, 3 ≤ S.w U t := fun t ht => (hk t ht).trans (Nat.add_le_add_left (hrel t) _)
+  have ht := tight_of_forall hUT hne hw
+  have hw3 : ∀ t ∈ U, S.w U t = 3 := fun t h => ht.w_eq hw h
+  have hsat : D.Sat U := by
+    intro e he heU
+    have h3 := hk _ heU
+    have h4 := hw3 _ heU
+    unfold w at h4
+    have h5 : (D.ends (D.tr e)).card ≤ (D.rel D.kind0 U (D.tr e)).card := by
+      show S.o _ ≤ _; omega
+    exact (Occ.asks_all h5 he rfl).2
+  have hcub : Occ.Cub S.Adj (D.sub U) U ∅ := by
+    refine ⟨⟨S.symm, S.irrefl, fun e he => (Occ.mem_sub.1 he).2, empty_subset _, ?_, by simp, ?_,
+      ?_, ?_⟩, hsat.nodbl h2, hsat.size h2 hev⟩
+    · intro t htU _
+      rw [Occ.sub_ends htU]
+      exact hw3 t htU
+    · intro Z hZ hZne hZU _
+      exact ht.conn hZ hZne hZU
+    · intro Z hZ hZne
+      have := S.sparse Z (hZ.trans hUT) hZne
+      rw [inter_empty, card_empty]
+      omega
+    · intro _ Z hZ hZne
+      exact S.sparse Z (hZ.trans hUT) hZne
+  exact ⟨ht, hw3, hsat, hcub⟩
+
 /-- **Section 5.** All tracks can be coloured, or there is a stuck set of four tracks with
 three pairs. -/
 theorem good_or_stuck (hev : ∀ b, Even ((S.occ blk).bs b)) :
@@ -224,47 +312,12 @@ theorem good_or_stuck (hev : ∀ b, Even ((S.occ blk).bs b)) :
       unfold Sys.dg at hc
       omega)
     exact hUn ⟨_, h4⟩
-  have hrel : ∀ t, (D.rel D.kind0 U t).card ≤ S.o t := D.rel_card_le _ U
-  have hw : ∀ t ∈ U, 3 ≤ S.w U t := fun t ht => (hk t ht).trans (Nat.add_le_add_left (hrel t) _)
-  have ht := tight_of_forall hUT hne hw
-  have hw3 : ∀ t ∈ U, S.w U t = 3 := fun t h => ht.w_eq hw h
-  have hsat : D.Sat U := by
-    intro e he heU
-    have h3 := hk _ heU
-    have h4 := hw3 _ heU
-    unfold w at h4
-    have h5 : (D.ends (D.tr e)).card ≤ (D.rel D.kind0 U (D.tr e)).card := by
-      show S.o _ ≤ _; omega
-    exact (Occ.asks_all h5 he rfl).2
-  have hcub : Occ.Cub S.Adj (D.sub U) U ∅ := by
-    refine ⟨⟨S.symm, S.irrefl, fun e he => (Occ.mem_sub.1 he).2, empty_subset _, ?_, by simp, ?_,
-      ?_, ?_⟩, hsat.nodbl h2, hsat.size h2 hev⟩
-    · intro t htU _
-      rw [Occ.sub_ends htU]
-      exact hw3 t htU
-    · intro Z hZ hZne hZU _
-      exact ht.conn hZ hZne hZU
-    · intro Z hZ hZne
-      have := S.sparse Z (hZ.trans hUT) hZne
-      rw [inter_empty, card_empty]
-      omega
-    · intro _ Z hZ hZne
-      exact S.sparse Z (hZ.trans hUT) hZne
+  obtain ⟨ht, hw3, hsat, hcub⟩ := stuck_of_three hev hUT hne hk
   refine ⟨U, ht, hw3, hsat, hcub, ?_⟩
   rcases hcub.five (a := (1, 0)) (b := (0, 1)) (by decide) (by decide) (by decide) hne
     (fun e he => hsat.even h2 hev he) with ⟨phi, h3⟩ | h3
   · exfalso
-    refine hUn ⟨phi, h3.ne0, h3.prop, fun b => ?_⟩
-    unfold Occ.kind0
-    split_ifs with hb
-    · intro _ hbU
-      rw [← hsat.S_eq h2 phi hbU]
-      obtain ⟨t, htb⟩ := hb
-      obtain ⟨e, he, rfl, rfl⟩ := D.exists_of_mem_supp htb
-      exact h3.bl e (Occ.mem_sub.2 ⟨he, hbU htb⟩)
-    · intro hb'
-      rw [hsat.dbl_empty h2] at hb'
-      simp at hb'
+    exact hUn ⟨phi, hsat.good_of_sol h2 h3⟩
   · exact h3
 
 end Sys

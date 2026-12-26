@@ -217,15 +217,31 @@ theorem phi_supp_P1 {phi : V → Col} (h : ∀ t ∈ U, phi t = phi0 s t2 t) :
     show phi0 s t2 (S.tr e) = cA
     rw [C.hpt']; exact C.phi_s'
 
-/-- **The easy case of 6.3**: `P1` contains both ends of some track. -/
-theorem easy (h : ((S.occ blk).dbl (blk p)).Nonempty) : S.Concl blk sp := by
-  obtain ⟨phi, h1, h2⟩ := C.st.tight.extend blk (C.base (x := .uni cA) (Or.inr ⟨_, rfl⟩))
-  refine ⟨phi, h1.ne0, h1.prop, fun Rt hRt _ c hc => ?_⟩
+omit C in
+/-- Whatever is asked of `P1`: every other block that occurs is good. -/
+theorem good_other {x : Kind} {phi : V → Col}
+    (h1 : (S.occ blk).GoodOn S.Adj (kind1 S blk p x) S.T phi) {Rt : ι → ι → Prop}
+    (hRt : ∀ p ∈ S.E, ∀ q ∈ S.E, p ≠ q → S.tr p = S.tr q → Rt p q) {c : β} (hcp : c ≠ blk p)
+    (hc : ∃ e ∈ S.E, blk e = c) : (S.occ blk).GoodB Rt phi c :=
+  Occ.goodB_of_kind0 h1 S.tr_mem (S.ends_card_le blk) hRt (by simp [kind1, hcp]) hc
+
+/-- **The easy case of 6.3** for a given coloring `phi`: if `P1` contains both ends of some track and is
+treated by beta, all blocks that occur are good. -/
+theorem easy_of (h : ((S.occ blk).dbl (blk p)).Nonempty) {phi : V → Col}
+    (h1 : (S.occ blk).GoodOn S.Adj (kind1 S blk p (.uni cA)) S.T phi)
+    (h2 : ∀ t ∈ U, phi t = phi0 s t2 t) {Rt : ι → ι → Prop}
+    (hRt : ∀ p ∈ S.E, ∀ q ∈ S.E, p ≠ q → S.tr p = S.tr q → Rt p q) {c : β}
+    (hc : ∃ e ∈ S.E, blk e = c) : (S.occ blk).GoodB Rt phi c := by
   by_cases hcp : c = blk p
   · subst hcp
     exact Occ.goodB_of_uni h1 S.tr_mem (S.ends_card_le blk) hRt (a := cA)
       (by simp [kind1]) h (C.phi_supp_P1 h2)
-  · exact Occ.goodB_of_kind0 h1 S.tr_mem (S.ends_card_le blk) hRt (by simp [kind1, hcp]) hc
+  · exact good_other h1 hRt hcp hc
+
+/-- **The easy case of 6.3**: `P1` contains both ends of some track. -/
+theorem easy (h : ((S.occ blk).dbl (blk p)).Nonempty) : S.Concl blk sp := by
+  obtain ⟨phi, h1, h2⟩ := C.st.tight.extend blk (C.base (x := .uni cA) (Or.inr ⟨_, rfl⟩))
+  exact ⟨phi, h1.ne0, h1.prop, fun Rt hRt _ c hc => C.easy_of h h1 h2 hRt hc⟩
 
 theorem mem_R {r : V} : r ∈ R S sp s' t1 ↔ r ∈ S.T ∧ S.Adj s r ∧
     ((sp.pos t1 < sp.pos r ∧ sp.pos r < sp.pos s') ∨

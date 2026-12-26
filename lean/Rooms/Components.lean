@@ -137,17 +137,15 @@ theorem comp_hang (q : Q) : Hang S (comp S q) := by
     have := hcon s ((comp_clo q).inn (hZ ih) |>.2 h4) ih
     rwa [mt_some h1] at this
 
-/-- Theorem 3 for one component. -/
-theorem component (T3 : Theorem3Statement) {P : Type*} [Fintype P] (B : Bal S) {c : Sd Q → P}
+/-- One component is connected, in the class C and in the plane. -/
+theorem component_ok {P : Type*} [Fintype P] (B : Bal S) {c : Sd Q → P}
     {τ : P → ℤ} (hc : Dims.IsParts S c) (tau : ∀ j, τ j = 1 ∨ τ j = -1)
     (turn : ∀ j, ∑ s with S.glue s = none ∧ c s = j, (1 - 2 * (B.r s : ℤ)) = 4 * τ j)
     (sep : ∀ s t, c s = c t → t.1 ∈ comp S s.1) (q : Q)
     (outer : ∃ s : Sd Q, s.1 ∈ comp S q ∧ τ (c s) = 1) :
-    ∃ g : Sd Q → Col × Col, (∀ s, s.1 ∈ comp S q → (g s).1 ≠ (g s).2) ∧
-      (∀ s t, s.1 ∈ comp S q → S.glue s = some t → g t = ((g s).2, (g s).1)) ∧
-      (∀ x ∈ comp S q, ∀ k : Col, ∃ i, (g (x, i)).1 = k ∨ (g (x, i)).2 = k) ∧
-      (univ.filter fun s : Sd Q => s.1 ∈ comp S q ∧ (g s).2 ≠ (g s.nx).1).card + 1 ≤
-        (univ.filter fun j => ∃ s : Sd Q, s.1 ∈ comp S q ∧ c s = j).card := by
+    (res S (comp S q)).Connected ∧ (res S (comp S q)).InC ∧ (res S (comp S q)).Planar ∧
+      (res S (comp S q)).links + 2 ≤
+        (univ.filter fun j => ∃ s : Sd Q, s.1 ∈ comp S q ∧ c s = j).card + Fintype.card (comp S q) := by
   obtain ⟨Y, hY⟩ : ∃ Y, Y = comp S q := ⟨_, rfl⟩
   have hclo : Clo S Y := hY ▸ comp_clo q
   have hhang : Hang S Y := hY ▸ comp_hang q
@@ -195,16 +193,36 @@ theorem component (T3 : Theorem3Statement) {P : Type*} [Fintype P] (B : Bal S) {
     refine ⟨Fintype.card PY, fun s => e (c' s), e.surjective.comp hparts.onto, ?_, ?_, hp⟩
     · intro s hs; simp only [hparts.wall s hs]
     · intro s t hs; simp only [hparts.link s t hs]
-  obtain ⟨f, hf, hbr⟩ := T3 Y (res S Y) hconn hinC hplanar
-  let g : Sd Q → Col × Col := fun s => if h : s.1 ∈ Y then f (⟨s.1, h⟩, s.2) else default
-  have hg : ∀ s : Sd Y, g (up s) = f s := by
-    rintro ⟨⟨x, hx⟩, i⟩; simp only [g, up, hx, dite_true]
-  refine ⟨g, ?_, ?_, ?_, ?_⟩
+  exact ⟨hconn, hinC, hplanar, by rw [← Fintype.card_subtype]; exact hp⟩
+
+/-- The colors of a part, for all sides. -/
+def extCol (Y : Finset Q) (f : Sd Y → Col × Col) : Sd Q → Col × Col :=
+  fun s => if h : s.1 ∈ Y then f (⟨s.1, h⟩, s.2) else default
+
+theorem extCol_up {Y : Finset Q} (f : Sd Y → Col × Col) (s : Sd Y) : extCol Y f (up s) = f s :=
+  dite_eq_left s.1.2
+
+/-- What a coloring of one component gives. `g` = the colors in the large complex. -/
+theorem component_paint {P : Type*} [Fintype P] {c : Sd Q → P} (q : Q)
+    {f : Sd (comp S q) → Col × Col} (hf : (res S (comp S q)).IsColouring f)
+    (hp : (res S (comp S q)).links + 2 ≤
+      (univ.filter fun j => ∃ s : Sd Q, s.1 ∈ comp S q ∧ c s = j).card + Fintype.card (comp S q))
+    (hbr : QuadComplex.breaks f + Fintype.card (comp S q) ≤ (res S (comp S q)).links + 1)
+    {g : Sd Q → Col × Col} (hg' : ∀ s, s.1 ∈ comp S q → g s = extCol (comp S q) f s) :
+    (∀ s, s.1 ∈ comp S q → (g s).1 ≠ (g s).2) ∧
+      (∀ s t, s.1 ∈ comp S q → S.glue s = some t → g t = ((g s).2, (g s).1)) ∧
+      (∀ x ∈ comp S q, ∀ k : Col, ∃ i, (g (x, i)).1 = k ∨ (g (x, i)).2 = k) ∧
+      (univ.filter fun s : Sd Q => s.1 ∈ comp S q ∧ (g s).2 ≠ (g s.nx).1).card + 1 ≤
+        (univ.filter fun j => ∃ s : Sd Q, s.1 ∈ comp S q ∧ c s = j).card := by
+  have hclo : Clo S (comp S q) := comp_clo q
+  have hg : ∀ s : Sd (comp S q), g (up s) = f s := fun s =>
+    (hg' (up s) s.1.2).trans (extCol_up f s)
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro s hs
     obtain ⟨t, rfl⟩ := exists_up hs
     rw [hg]; exact hf.ne t
   · intro s t hs h
-    have h1 : t.1 ∈ Y := by
+    have h1 : t.1 ∈ comp S q := by
       have := hclo s (by simp [h]) hs; rwa [mt_some h] at this
     obtain ⟨s', rfl⟩ := exists_up hs
     obtain ⟨t', rfl⟩ := exists_up h1
@@ -214,7 +232,7 @@ theorem component (T3 : Theorem3Statement) {P : Type*} [Fintype P] (B : Bal S) {
   · intro x hx k
     obtain ⟨i, hi⟩ := hf.all ⟨x, hx⟩ k
     exact ⟨i, by rw [← hg] at hi; exact hi⟩
-  · have h1 : (univ.filter fun s : Sd Q => s.1 ∈ Y ∧ (g s).2 ≠ (g s.nx).1).card =
+  · have h1 : (univ.filter fun s : Sd Q => s.1 ∈ comp S q ∧ (g s).2 ≠ (g s.nx).1).card =
         QuadComplex.breaks f := by
       unfold QuadComplex.breaks
       symm
@@ -228,9 +246,65 @@ theorem component (T3 : Theorem3Statement) {P : Type*} [Fintype P] (B : Bal S) {
         refine ⟨t, ?_, rfl⟩
         simp only [mem_filter, mem_univ, true_and]
         rw [← hg, ← hg, up_nx]; exact hs.2
-    rw [h1, ← Fintype.card_subtype]
-    change _ ≤ Fintype.card PY
-    omega
+    rw [h1]; omega
+
+/-- Theorem 3 for one component. -/
+theorem component (T3 : Theorem3Statement) {P : Type*} [Fintype P] (B : Bal S) {c : Sd Q → P}
+    {τ : P → ℤ} (hc : Dims.IsParts S c) (tau : ∀ j, τ j = 1 ∨ τ j = -1)
+    (turn : ∀ j, ∑ s with S.glue s = none ∧ c s = j, (1 - 2 * (B.r s : ℤ)) = 4 * τ j)
+    (sep : ∀ s t, c s = c t → t.1 ∈ comp S s.1) (q : Q)
+    (outer : ∃ s : Sd Q, s.1 ∈ comp S q ∧ τ (c s) = 1) :
+    ∃ g : Sd Q → Col × Col, (∀ s, s.1 ∈ comp S q → (g s).1 ≠ (g s).2) ∧
+      (∀ s t, s.1 ∈ comp S q → S.glue s = some t → g t = ((g s).2, (g s).1)) ∧
+      (∀ x ∈ comp S q, ∀ k : Col, ∃ i, (g (x, i)).1 = k ∨ (g (x, i)).2 = k) ∧
+      (univ.filter fun s : Sd Q => s.1 ∈ comp S q ∧ (g s).2 ≠ (g s.nx).1).card + 1 ≤
+        (univ.filter fun j => ∃ s : Sd Q, s.1 ∈ comp S q ∧ c s = j).card := by
+  obtain ⟨h1, h2, h3, h4⟩ := component_ok B hc tau turn sep q outer
+  obtain ⟨f, hf, hbr⟩ := T3 _ _ h1 h2 h3
+  exact ⟨_, component_paint q hf h4 hbr fun _ _ => rfl⟩
+
+/-- Colors that are right on every component are right. -/
+theorem colouring_of_parts [Nonempty Q] {P : Type*} [Fintype P] {c : Sd Q → P}
+    (sep : ∀ s t, c s = c t → t.1 ∈ comp S s.1) {f : Sd Q → Col × Col}
+    (h1 : ∀ s, (f s).1 ≠ (f s).2) (h2 : ∀ s t, S.glue s = some t → f t = ((f s).2, (f s).1))
+    (h3 : ∀ x (k : Col), ∃ i, (f (x, i)).1 = k ∨ (f (x, i)).2 = k)
+    (h4 : ∀ q, (univ.filter fun s : Sd Q => s.1 ∈ comp S q ∧ (f s).2 ≠ (f s.nx).1).card + 1 ≤
+      (univ.filter fun j => ∃ s : Sd Q, s.1 ∈ comp S q ∧ c s = j).card) :
+    S.IsColouring f ∧ QuadComplex.breaks f + 1 ≤ Fintype.card P := by
+  refine ⟨⟨h1, h2, fun q x => h3 q x⟩, ?_⟩
+  let I : Finset (Finset Q) := univ.image (comp S)
+  have hI : I.Nonempty := univ_nonempty.image _
+  let A : Finset Q → Finset (Sd Q) := fun Y =>
+    univ.filter fun s : Sd Q => s.1 ∈ Y ∧ (f s).2 ≠ (f s.nx).1
+  let J : Finset Q → Finset P := fun Y => univ.filter fun j => ∃ s : Sd Q, s.1 ∈ Y ∧ c s = j
+  have h5 : QuadComplex.breaks f ≤ ∑ Y ∈ I, (A Y).card := by
+    unfold QuadComplex.breaks
+    refine le_trans (card_le_card ?_) card_biUnion_le
+    intro s hs
+    simp only [mem_filter, mem_univ, true_and] at hs
+    rw [mem_biUnion]
+    refine ⟨comp S s.1, mem_image_of_mem _ (mem_univ _), ?_⟩
+    simp only [A, mem_filter, mem_univ, true_and]
+    exact ⟨self_mem _, hs⟩
+  have h6 : ∑ Y ∈ I, (J Y).card ≤ Fintype.card P := by
+    rw [← card_biUnion]
+    · exact card_le_univ _
+    · intro Y hY Y' hY' hne
+      obtain ⟨q, _, rfl⟩ := mem_image.1 hY
+      obtain ⟨q', _, rfl⟩ := mem_image.1 hY'
+      change Disjoint (J _) (J _)
+      rw [disjoint_left]
+      intro j hj hj'
+      simp only [J, mem_filter, mem_univ, true_and] at hj hj'
+      obtain ⟨s, h7, h8⟩ := hj
+      obtain ⟨t, h9, h10⟩ := hj'
+      apply hne
+      rw [← comp_eq h7, ← comp_eq h9, comp_eq (sep s t (h8.trans h10.symm))]
+  have h7 : ∑ Y ∈ I, ((A Y).card + 1) ≤ ∑ Y ∈ I, (J Y).card := sum_le_sum fun Y hY => by
+    obtain ⟨q, _, rfl⟩ := mem_image.1 hY; exact h4 q
+  rw [sum_add_distrib, sum_const, smul_eq_mul, mul_one] at h7
+  have := card_pos.2 hI
+  omega
 
 /-- **Theorem 3 for a complex with components.** -/
 theorem exists_colouring (T3 : Theorem3Statement) [Nonempty Q] {P : Type*} [Fintype P] (B : Bal S)

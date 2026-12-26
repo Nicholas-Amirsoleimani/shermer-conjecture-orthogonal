@@ -247,6 +247,48 @@ theorem fin4_nx : ∀ i : Fin 4, i ≠ i + 1 := by decide
 theorem z2_cases : ∀ a b : ZMod 2, (a + b = 1 → (a = 0 ↔ ¬ b = 0)) ∧ (a + b = 0 → (a = 0 ↔ b = 0)) := by
   decide
 
+/-- (5.1) for two sides and a number `n` of quads passed straight: equal pairs for even `n`, complementary
+ones for odd `n` mean opposite signed pairs. -/
+theorem spS_of_pairs {f : Sd Q → Col × Col} {p q : Sd Q} {n : ℕ} (h1 : par p + par q = n + 1)
+    (hne : (f p).1 ≠ (f p).2)
+    (hrt : if Even n then ({(f q).1, (f q).2} : Finset Col) = {(f p).1, (f p).2}
+      else ({(f q).1, (f q).2} : Finset Col) = {(f p).1, (f p).2}ᶜ) :
+    spS f q = neg (spS f p) := by
+  unfold spS
+  rw [even_par, even_par]
+  by_cases hn : Even n
+  · rw [ite_eq_left hn] at hrt
+    have h2 : sp (f q).1 (f q).2 = sp (f p).1 (f p).2 := pair_eq_sp _ _ _ _ hrt
+    have h3 : ((n : ℕ) : ZMod 2) = 0 := by
+      rw [ZMod.natCast_eq_zero_iff]; exact even_iff_two_dvd.1 hn
+    rw [h3, zero_add] at h1
+    have h5 := (z2_cases _ _).1 h1
+    rw [h2]
+    by_cases h6 : par p = 0
+    · rw [ite_eq_left h6, ite_eq_right (h5.1 h6)]
+    · have h7 : par q = 0 := by by_contra h7; exact h6 (h5.2 h7)
+      rw [ite_eq_right h6, ite_eq_left h7, neg_neg']
+  · rw [ite_eq_right hn] at hrt
+    have h2 : sp (f q).1 (f q).2 = neg (sp (f p).1 (f p).2) :=
+      pair_compl_sp _ _ _ _ hne hrt
+    have h3 : ((n : ℕ) : ZMod 2) = 1 := by
+      rw [ZMod.natCast_eq_one_iff_odd]; exact Nat.not_even_iff_odd.1 hn
+    rw [h3, show (1 : ZMod 2) + 1 = 0 by decide] at h1
+    have h5 := (z2_cases _ _).2 h1
+    rw [h2]
+    by_cases h6 : par p = 0
+    · rw [ite_eq_left h6, ite_eq_left (h5.1 h6)]
+    · rw [ite_eq_right h6, ite_eq_right fun h7 => h6 (h5.2 h7)]
+
+/-- (5.1): `Rt(p, q) = +1` in a tree of quads means opposite signed pairs. -/
+theorem spS_of_rtPlus {T : QuadTree (Sd Q)} {g : Sd Q → Finset Col} {f : Sd Q → Col × Col}
+    {p q : Sd Q} (hpar : ∀ n, T.Between p q n → par p + par q = n + 1)
+    (hp : g p = {(f p).1, (f p).2}) (hq : g q = {(f q).1, (f q).2}) (hne : (f p).1 ≠ (f p).2)
+    (h : T.RtPlus g p q) : spS f q = neg (spS f p) := by
+  obtain ⟨n, hbet, hrt⟩ := h
+  rw [hp, hq] at hrt
+  exact spS_of_pairs (hpar n hbet) hne hrt
+
 /-- **Proposition 7** (Proposition T of the text). -/
 theorem prop7 {K : Finset Q} (hK : S.Tr K) (blk : Sd Q → Finset (Sd Q))
     (hnc : ∀ a c b d, [a, c, b, d].Sublist (S.ords K) → blk a = blk b → blk c = blk d →
@@ -313,42 +355,15 @@ theorem prop7 {K : Finset Q} (hK : S.Tr K) (blk : Sd Q → Finset (Sd Q))
     rw [hpair p (hin p hp).1, hpair q (hin q hq).1,
       sameAxis_iff (hne p (hin p hp).2) (hne q (hin q hq).2), spS_axis, spS_axis]
     exact eq_comm
-  rcases hgood x hne' he with ⟨p, hp, hodd⟩ | ⟨p, hp, q', hq', hpq, hsa, honly, n, hbet, hrt⟩
+  rcases hgood x hne' he with ⟨p, hp, hodd⟩ | ⟨p, hp, q', hq', hpq, hsa, honly, hrt⟩
   · left
     refine ⟨(spS f p).1, ?_⟩
     rw [← Finset.filter_congr fun q hq => hax p hp q hq]
     exact hodd
   · right
     refine ⟨p, hp, q', hq', hpq, ?_, fun r hr h => honly r hr ((hax p hp r hr).2 h)⟩
-    have h1 := hT.between hbet
-    have e1 := hpair p (hin p hp).1
-    have e2 := hpair q' (hin q' hq').1
-    have e3 := hne p (hin p hp).2
-    unfold spS
-    rw [even_par, even_par]
-    by_cases hn : Even n
-    · rw [ite_eq_left hn, e1, e2] at hrt
-      have h2 : sp (f q').1 (f q').2 = sp (f p).1 (f p).2 := pair_eq_sp _ _ _ _ hrt
-      have h3 : ((n : ℕ) : ZMod 2) = 0 := by
-        rw [ZMod.natCast_eq_zero_iff]; exact even_iff_two_dvd.1 hn
-      rw [h3, zero_add] at h1
-      have h5 := (z2_cases _ _).1 h1
-      rw [h2]
-      by_cases h6 : par p = 0
-      · rw [ite_eq_left h6, ite_eq_right (h5.1 h6)]
-      · have h7 : par q' = 0 := by by_contra h7; exact h6 (h5.2 h7)
-        rw [ite_eq_right h6, ite_eq_left h7, neg_neg']
-    · rw [ite_eq_right hn, e1, e2] at hrt
-      have h2 : sp (f q').1 (f q').2 = neg (sp (f p).1 (f p).2) :=
-        pair_compl_sp _ _ _ _ e3 hrt
-      have h3 : ((n : ℕ) : ZMod 2) = 1 := by
-        rw [ZMod.natCast_eq_one_iff_odd]; exact Nat.not_even_iff_odd.1 hn
-      rw [h3, show (1 : ZMod 2) + 1 = 0 by decide] at h1
-      have h5 := (z2_cases _ _).2 h1
-      rw [h2]
-      by_cases h6 : par p = 0
-      · rw [ite_eq_left h6, ite_eq_left (h5.1 h6)]
-      · rw [ite_eq_right h6, ite_eq_right fun h7 => h6 (h5.2 h7)]
+    exact spS_of_rtPlus (fun _ hbet => hT.between hbet) (hpair p (hin p hp).1)
+      (hpair q' (hin q' hq').1) (hne p (hin p hp).2) hrt
 
 /-- Propositions 7 and 8 give what the induction needs. -/
 theorem prop78 (hC : S.InC) (h8 : S.Prop8) : S.paint.Prop78 := by

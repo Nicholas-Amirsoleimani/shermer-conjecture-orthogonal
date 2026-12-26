@@ -1,7 +1,7 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["shermer_conjecture_orthogonal"],
+  "theorem_names": ["shermer_conjecture_orthogonal", "orthogonal_guards_in_polynomial_time"],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

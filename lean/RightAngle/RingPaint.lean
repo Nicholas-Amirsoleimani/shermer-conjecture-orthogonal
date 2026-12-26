@@ -5,8 +5,8 @@ public import RightAngle.RingMix
 /-! # Corner colours, signs, and the one break at a T-quad
 
 `pot`: on a tree of links the axes give corner colours. `ends_neg`: along a track the signed pair
-alternates, so the two ends have opposite pairs. `painter`: a colouring with at most one break, at
-the quad of `a j`. -/
+alternates, so the two ends have opposite pairs. `shutF`: the ring closed at one side; `painter`: this is a
+colouring with at most one break, at the quad of `a j`. -/
 
 @[expose] public section
 
@@ -316,6 +316,11 @@ structure Rep (S : QuadComplex Q) (K : Finset Q) (R : Ring Q) : Prop where
 /-- the pairs of colours of the sides from corners and axes -/
 def f0 (w χ : Sd Q → Col) (s : Sd Q) : Col × Col := (w s, w s + χ s)
 
+/-- the ring closed at the side `a`: `a` gets the pair of its partner turned round, the fourth side of the
+quad gets the pair `u`, all others keep theirs -/
+def shutF (B : Body Q) (w χ : Sd Q → Col) (a : Sd Q) (u : Col × Col) (s : Sd Q) : Col × Col :=
+  if s = a then (w (B.lk a) + χ (B.lk a), w (B.lk a)) else if s = op a.nx then u else f0 w χ s
+
 theorem painter {S : QuadComplex Q} {K : Finset Q} {R : Ring Q} (H : Rep S K R) (j : Fin 3)
     {χ w : Sd Q → Col} (h0 : ∀ s, s.1 ∈ K → χ s ≠ 0) (h1 : ∀ s, s.1 ∈ K → χ (op s) = χ s)
     (h2 : ∀ s, s.1 ∈ K → χ s.nx ≠ χ s) (h3 : ∀ s, s.1 ∈ K → s.1 ≠ (R.a j).1 → w s.nx = w s + χ s)
@@ -326,10 +331,11 @@ theorem painter {S : QuadComplex Q} {K : Finset Q} {R : Ring Q} (H : Rep S K R) 
     (hx : ∀ x, x ∈ [A.1, A.2, B.1, B.2, C.1, C.2, u1, u2])
     (hb : (if A.2 ≠ B.1 then 1 else 0) + (if B.2 ≠ C.1 then 1 else 0) +
       (if C.2 ≠ u1 then 1 else 0) + (if u2 ≠ A.1 then 1 else 0) ≤ 1) :
-    ∃ f, S.Paints K f ∧ QuadComplex.brk K f ≤ 1 ∧
-      ∀ e ∈ R.ex, QuadComplex.spS f e = QuadComplex.spS (f0 w χ) e := by
+    S.Paints K (shutF R.B w χ (R.a j) (u1, u2)) ∧
+      QuadComplex.brk K (shutF R.B w χ (R.a j) (u1, u2)) ≤ 1 ∧
+      ∀ e ∈ R.ex, QuadComplex.spS (shutF R.B w χ (R.a j) (u1, u2)) e = QuadComplex.spS (f0 w χ) e := by
   set a := R.a j with ha
-  let f : Sd Q → Col × Col := fun s => if s = a then A else if s = op a.nx then (u1, u2) else f0 w χ s
+  let f : Sd Q → Col × Col := shutF R.B w χ a (u1, u2)
   have aK : a.1 ∈ K := H.bk ▸ Ring.a_K j
   have n1 : op a.nx ≠ a := by
     have : ∀ i : Fin 4, i + 1 + 2 ≠ i := by decide
@@ -340,7 +346,7 @@ theorem painter {S : QuadComplex Q} {K : Finset Q} {R : Ring Q} (H : Rep S K R) 
   have n3 : op a ≠ op a.nx := by
     have : ∀ i : Fin 4, i + 2 ≠ i + 1 + 2 := by decide
     exact fun h => this a.2 (congrArg Prod.snd h)
-  have fa : f a = A := ite_eq_left rfl
+  have fa : f a = A := (ite_eq_left rfl).trans eA.symm
   have fs : f (op a.nx) = (u1, u2) := (ite_eq_right n1).trans (ite_eq_left rfl)
   have fo : ∀ s, s ≠ a → s ≠ op a.nx → f s = f0 w χ s := fun s h h' =>
     (ite_eq_right h).trans (ite_eq_right h')
@@ -359,7 +365,9 @@ theorem painter {S : QuadComplex Q} {K : Finset Q} {R : Ring Q} (H : Rep S K R) 
     · by_cases e2 : s = op a.nx
       · rw [e2, fs]; exact hu
       · rw [fo s e1 e2]; exact key _ _ (h0 _ hs)
-  refine ⟨f, ⟨fne, ?_, ?_, fun q hq h => absurd h (H.ns q hq)⟩, ?_, ?_⟩
+  show S.Paints K f ∧ QuadComplex.brk K f ≤ 1 ∧
+    ∀ e ∈ R.ex, QuadComplex.spS f e = QuadComplex.spS (f0 w χ) e
+  refine ⟨⟨fne, ?_, ?_, fun q hq h => absurd h (H.ns q hq)⟩, ?_, ?_⟩
   · intro s t hst hs
     have e1 := H.hl s t hst hs
     have e2 : R.B.lk s ≠ s := by

@@ -348,41 +348,20 @@ theorem Raw.sees (h : Raw c σ P) (hP : IsClosed P) {G : Finset (W ⊕ W)} {E A 
     exact hseg l q2 (by rw [← ccw_rot b r l, ← ccw_rot r l b, ccw_rot]; exact q4)
       (ccw_self_right _ _).ge (ccw_self_left _ _).ge
 
-/-- **Guards for a room that need not be in general position.** -/
-theorem Raw.guards (T3 : Theorem3Statement) [Nonempty W] (h : Raw c σ P) (hP : closure (interior P) = P)
-    {T : Type*} [Fintype T] {lam : W → T} (l0 : Function.Surjective lam)
-    (l1 : ∀ E, lam (σ E) = lam E)
-    (l2 : ∀ E F, lam E = lam F → ∀ p : W → Prop, (∀ x, p (σ x) ↔ p x) → (p E ↔ p F)) :
-    ∃ G : Finset (W ⊕ W), 4 * G.card + 1 ≤ 2 * Fintype.card W + Fintype.card T ∧
-      ∀ x ∈ P, ∃ v ∈ G, segment ℝ (c.pc v) x ⊆ P := by
+/-- **A fixed set of names of corners that works in the moved rooms for arbitrarily small `ε` guards the
+room.** -/
+theorem Raw.guards_of (h : Raw c σ P) (hP : closure (interior P) = P) {G : Finset (W ⊕ W)}
+    (hG : ∃ᶠ ε in 𝓝[>] (0 : ℝ), ∀ x, (c.mv σ ε).Gen x →
+      ∑ E, cr ((c.mv σ ε).b E) ((c.mv σ ε).w (σ E)) x ≠ 0 → ∃ E A R L, Works c σ G E A R L x ε) :
+    ∀ x ∈ P, ∃ v ∈ G, segment ℝ (c.pc v) x ⊆ P := by
   classical
   have hcl : IsClosed P := by rw [← hP]; exact isClosed_closure
-  have h1 : ∃ G : Finset (W ⊕ W), ∃ᶠ ε in 𝓝[>] (0 : ℝ),
-      4 * G.card + 1 ≤ 2 * Fintype.card W + Fintype.card T ∧
-      ∀ x, (c.mv σ ε).Gen x → ∑ E, cr ((c.mv σ ε).b E) ((c.mv σ ε).w (σ E)) x ≠ 0 →
-        ∃ E A R L, Works c σ G E A R L x ε := by
-    by_contra hcon
-    rw [not_exists] at hcon
-    have h2 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ G : Finset (W ⊕ W), ¬ (
-        4 * G.card + 1 ≤ 2 * Fintype.card W + Fintype.card T ∧
-        ∀ x, (c.mv σ ε).Gen x → ∑ E, cr ((c.mv σ ε).b E) ((c.mv σ ε).w (σ E)) x ≠ 0 →
-          ∃ E A R L, Works c σ G E A R L x ε) := by
-      rw [eventually_all]; intro G
-      exact not_frequently.1 (hcon G)
-    obtain ⟨ε, h3, h4⟩ := (h2.and h.layout).exists
-    obtain ⟨G, h5, h6⟩ := h4.guards T3 l0 l1 l2
-    refine h3 G ⟨h5, fun x hx hx1 => ?_⟩
-    obtain ⟨E, A, R, L, h7, h8, h9, h10⟩ := h6 x hx hx1
-    exact ⟨E, A, R, L, h7, h8, h9, h10⟩
-  obtain ⟨G, hG⟩ := h1
-  obtain ⟨ε0, hG0, _⟩ := hG.exists
-  refine ⟨G, hG0, ?_⟩
   -- generic points
   have h2 : ∀ x ∈ P, c.Gen' x → ∃ v ∈ G, segment ℝ (c.pc v) x ⊆ P := by
     intro x hx hx'
     have h3 : ∃ᶠ ε in 𝓝[>] (0 : ℝ), ∃ q : W × W × W × W, Works c σ G q.1 q.2.1 q.2.2.1 q.2.2.2 x ε := by
       refine (hG.and_eventually ((h.ev_gen hx'.gen).and (h.ev_count hx'))).mono ?_
-      rintro ε ⟨⟨_, a1⟩, a2, a3⟩
+      rintro ε ⟨a1, a2, a3⟩
       obtain ⟨E, A, R, L, h4⟩ := a1 x a2 (by rw [a3]; simp [hx])
       exact ⟨(E, A, R, L), h4⟩
     have h4 : ∃ q : W × W × W × W, ∃ᶠ ε in 𝓝[>] (0 : ℝ),
@@ -424,6 +403,35 @@ theorem Raw.guards (T3 : Theorem3Statement) [Nonempty W] (h : Raw c σ P) (hP : 
   intro x hx
   obtain ⟨v, h4, h5⟩ := Set.mem_iUnion₂.1 (h3 hx)
   exact ⟨v, h4, h5⟩
+
+/-- **Guards for a room that need not be in general position.** -/
+theorem Raw.guards (T3 : Theorem3Statement) [Nonempty W] (h : Raw c σ P) (hP : closure (interior P) = P)
+    {T : Type*} [Fintype T] {lam : W → T} (l0 : Function.Surjective lam)
+    (l1 : ∀ E, lam (σ E) = lam E)
+    (l2 : ∀ E F, lam E = lam F → ∀ p : W → Prop, (∀ x, p (σ x) ↔ p x) → (p E ↔ p F)) :
+    ∃ G : Finset (W ⊕ W), 4 * G.card + 1 ≤ 2 * Fintype.card W + Fintype.card T ∧
+      ∀ x ∈ P, ∃ v ∈ G, segment ℝ (c.pc v) x ⊆ P := by
+  classical
+  have h1 : ∃ G : Finset (W ⊕ W), ∃ᶠ ε in 𝓝[>] (0 : ℝ),
+      4 * G.card + 1 ≤ 2 * Fintype.card W + Fintype.card T ∧
+      ∀ x, (c.mv σ ε).Gen x → ∑ E, cr ((c.mv σ ε).b E) ((c.mv σ ε).w (σ E)) x ≠ 0 →
+        ∃ E A R L, Works c σ G E A R L x ε := by
+    by_contra hcon
+    rw [not_exists] at hcon
+    have h2 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ G : Finset (W ⊕ W), ¬ (
+        4 * G.card + 1 ≤ 2 * Fintype.card W + Fintype.card T ∧
+        ∀ x, (c.mv σ ε).Gen x → ∑ E, cr ((c.mv σ ε).b E) ((c.mv σ ε).w (σ E)) x ≠ 0 →
+          ∃ E A R L, Works c σ G E A R L x ε) := by
+      rw [eventually_all]; intro G
+      exact not_frequently.1 (hcon G)
+    obtain ⟨ε, h3, h4⟩ := (h2.and h.layout).exists
+    obtain ⟨G, h5, h6⟩ := h4.guards T3 l0 l1 l2
+    refine h3 G ⟨h5, fun x hx hx1 => ?_⟩
+    obtain ⟨E, A, R, L, h7, h8, h9, h10⟩ := h6 x hx hx1
+    exact ⟨E, A, R, L, h7, h8, h9, h10⟩
+  obtain ⟨G, hG⟩ := h1
+  obtain ⟨ε0, hG0, _⟩ := hG.exists
+  exact ⟨G, hG0, h.guards_of hP (hG.mono fun _ h1 => h1.2)⟩
 
 end Pos
 end Rooms

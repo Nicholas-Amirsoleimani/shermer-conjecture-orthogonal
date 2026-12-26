@@ -1,4 +1,4 @@
-"""Sharpness (Section 11): Hoffmann's polygon with whole coordinates (Fig. 1 of his paper on a small grid), chains of k copies, and for odd h one more room, a square with a square hole.
+"""Sharpness (Section 12): Hoffmann's polygon with whole coordinates (Fig. 1 of his paper on a small grid), chains of k copies, and for odd h one more room, a square with a square hole.
 Exact visibility in whole numbers and fractions, written for this paper. Checks in each copy that the eight points of the table are seen from the four corners listed there and that nothing is seen
 beyond the neighbouring piece of the passage, so that the numbers add up for every k. usage: sharp.py"""
 import sys; from fractions import Fraction as F; from itertools import combinations

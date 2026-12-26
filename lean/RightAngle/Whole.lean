@@ -45,6 +45,13 @@ theorem sum_regions (φ : Q → ℤ) : ∑ K ∈ S.net.X, ∑ q ∈ K, φ q = �
   rw [Finset.sum_congr rfl h1]
   exact Finset.sum_fiberwise_of_maps_to (fun q _ => mem_image_of_mem _ (mem_univ q)) φ
 
+/-- the breaks of the regions are the breaks of the quads -/
+theorem sum_brk (F : Sd Q → Col × Col) :
+    ∑ K ∈ S.net.X, (brk K F : ℤ) = ∑ q, ((bq fun j => F (q, j) : ℕ) : ℤ) := by
+  rw [← S.sum_regions]
+  refine Finset.sum_congr rfl fun K _ => ?_
+  rw [brk_eq, Nat.cast_sum]
+
 /-- hard sides of a quad -/
 def hq (q : Q) : ℤ := ∑ j : Fin 4, if ∃ w, S.HL (q, j) w then 1 else 0
 
@@ -269,28 +276,46 @@ theorem opp {q : Q} (h : S.Straight q) (i : Fin 4) : spS F (q, i + 2) = neg (spS
   · rw [ite_eq_left h6, ite_eq_left ((even_add_two q i).2 h6)]
   · rw [ite_eq_right h6, ite_eq_right fun h7 => h6 ((even_add_two q i).1 h7)]
 
-include hne hall hstr in
-theorem one_quad (q : Q) : ∃ h : Fin 4 → Col × Col,
+theorem slave_tm_nonneg (g : Sd Q → SP) (s : Sd Q) : 0 ≤ if S.Slave s then S.net.tm g s else 0 := by
+  unfold Net.tm
+  have := ip_ge (g s) (g (S.net.lk s))
+  split_ifs <;> omega
+
+theorem pre_of_not_straight {s : Sd Q} (h : ¬ S.Straight s.1) : pre S F s = F s := by
+  unfold pre; rw [ite_eq_right fun h' => h h'.2.1]
+
+include hne hall in
+/-- A quad that is not straight keeps its colors. -/
+theorem one_quad_free {q : Q} (hq : ¬ S.Straight q) {h : Fin 4 → Col × Col}
+    (hh : ∀ j, h j = pre S F (q, j)) :
     (∀ j, S.glue (q, j) ≠ none → h j = pre S F (q, j)) ∧ (∀ j, (h j).1 ≠ (h j).2) ∧
-    (∀ x, ∃ j, (h j).1 = x ∨ (h j).2 = x) ∧
-    (bq h : ℤ) ≤ (bq fun j => F (q, j)) +
-      ∑ j, if S.Slave (q, j) then S.net.tm (spS F) (q, j) else 0 := by
-  have tm0 : ∀ s, 0 ≤ if S.Slave s then S.net.tm (spS F) s else 0 := by
-    intro s
-    unfold Net.tm
-    have := ip_ge (spS F s) (spS F (S.net.lk s))
-    split_ifs <;> omega
-  by_cases hq : S.Straight q
-  swap
-  · refine ⟨fun j => F (q, j), fun j _ => ?_, fun j => hne _, hall q, ?_⟩
-    · unfold pre; rw [ite_eq_right fun h => hq h.2.1]
-    · have := Finset.sum_nonneg fun j (_ : j ∈ (univ : Finset (Fin 4))) => tm0 (q, j)
-      omega
-  have hq' := hq
-  obtain ⟨i, g0, g1, g2, g3⟩ := hq'
-  obtain ⟨h, e0, e2, h1, h2, h3⟩ := strip i (pre S F (q, i)) (pre S F (q, i + 2))
-    (pre_ne F hne _) (pre_ne F hne _)
-  refine ⟨h, fun j hj => ?_, h1, h2, ?_⟩
+      (∀ x, ∃ j, (h j).1 = x ∨ (h j).2 = x) ∧
+      (bq h : ℤ) ≤ (bq fun j => F (q, j)) +
+        ∑ j, if S.Slave (q, j) then S.net.tm (spS F) (q, j) else 0 := by
+  obtain rfl : h = fun j => F (q, j) :=
+    funext fun j => (hh j).trans (pre_of_not_straight F (s := (q, j)) hq)
+  refine ⟨fun j _ => hh j, fun j => hne _, hall q, ?_⟩
+  have := Finset.sum_nonneg fun j (_ : j ∈ (univ : Finset (Fin 4))) =>
+    slave_tm_nonneg (S := S) (spS F) (q, j)
+  omega
+
+include hne hall hstr in
+/-- A straight quad with the linked sides `i, i + 2`, for given colors `h` with the five properties of
+`strip`. -/
+theorem one_quad_of {q : Q} {i : Fin 4} (hg : S.glue (q, i) ≠ none ∧ S.glue (q, i + 1) = none ∧
+      S.glue (q, i + 2) ≠ none ∧ S.glue (q, i + 3) = none) {h : Fin 4 → Col × Col}
+    (e0 : h i = pre S F (q, i)) (e2 : h (i + 2) = pre S F (q, i + 2))
+    (h1 : ∀ j, (h j).1 ≠ (h j).2) (h2 : ∀ x, ∃ j, (h j).1 = x ∨ (h j).2 = x)
+    (h3 : (bq h : ℤ) = 1 + ip (sp (pre S F (q, i)).1 (pre S F (q, i)).2)
+      (sp (pre S F (q, i + 2)).1 (pre S F (q, i + 2)).2)) :
+    (∀ j, S.glue (q, j) ≠ none → h j = pre S F (q, j)) ∧ (∀ j, (h j).1 ≠ (h j).2) ∧
+      (∀ x, ∃ j, (h j).1 = x ∨ (h j).2 = x) ∧
+      (bq h : ℤ) ≤ (bq fun j => F (q, j)) +
+        ∑ j, if S.Slave (q, j) then S.net.tm (spS F) (q, j) else 0 := by
+  have hq : S.Straight q := ⟨i, hg⟩
+  obtain ⟨g0, g1, g2, g3⟩ := hg
+  have tm0 : ∀ s, 0 ≤ if S.Slave s then S.net.tm (spS F) s else 0 := slave_tm_nonneg (spS F)
+  refine ⟨fun j hj => ?_, h1, h2, ?_⟩
   · rcases fin4_off i j with rfl | rfl | rfl | rfl
     · exact e0
     · exact absurd g1 hj
@@ -333,12 +358,31 @@ theorem one_quad (q : Q) : ∃ h : Fin 4 → Col × Col,
   have h9 : (0 : ℤ) ≤ (bq fun j => F (q, j)) := Int.natCast_nonneg _
   omega
 
-include hne hhard hall hstr in
-/-- **Lemma 3** for all links at once. -/
-theorem realise : ∃ f, S.IsColouring f ∧ (2 * breaks f : ℤ) ≤
-    2 * ∑ q, ((bq fun j => F (q, j) : ℕ) : ℤ) + ∑ s, S.net.tm (spS F) s := by
-  choose h h1 h2 h3 h4 using one_quad (S := S) F hne hall hstr
-  refine ⟨fun s => h s.1 s.2, ⟨fun s => h2 _ _, fun s t hst => ?_, fun q x => h3 q x⟩, ?_⟩
+include hne hall hstr in
+theorem one_quad (q : Q) : ∃ h : Fin 4 → Col × Col,
+    (∀ j, S.glue (q, j) ≠ none → h j = pre S F (q, j)) ∧ (∀ j, (h j).1 ≠ (h j).2) ∧
+    (∀ x, ∃ j, (h j).1 = x ∨ (h j).2 = x) ∧
+    (bq h : ℤ) ≤ (bq fun j => F (q, j)) +
+      ∑ j, if S.Slave (q, j) then S.net.tm (spS F) (q, j) else 0 := by
+  by_cases hq : S.Straight q
+  swap
+  · exact ⟨_, one_quad_free F hne hall hq fun _ => rfl⟩
+  obtain ⟨i, hg⟩ := hq
+  obtain ⟨h, e0, e2, h1, h2, h3⟩ := strip i (pre S F (q, i)) (pre S F (q, i + 2))
+    (pre_ne F hne _) (pre_ne F hne _)
+  exact ⟨h, one_quad_of F hne hall hstr hg e0 e2 h1 h2 h3⟩
+
+include hhard in
+/-- **Lemma 3** for all links at once, for given colors `h` of the quads with the four properties of
+`one_quad`. -/
+theorem realise_of (h : Q → Fin 4 → Col × Col)
+    (h1 : ∀ q j, S.glue (q, j) ≠ none → h q j = pre S F (q, j)) (h2 : ∀ q j, (h q j).1 ≠ (h q j).2)
+    (h3 : ∀ q x, ∃ j, (h q j).1 = x ∨ (h q j).2 = x)
+    (h4 : ∀ q, (bq (h q) : ℤ) ≤ (bq fun j => F (q, j)) +
+      ∑ j, if S.Slave (q, j) then S.net.tm (spS F) (q, j) else 0) :
+    S.IsColouring (fun s => h s.1 s.2) ∧ (2 * breaks (fun s : Sd Q => h s.1 s.2) : ℤ) ≤
+      2 * ∑ q, ((bq fun j => F (q, j) : ℕ) : ℤ) + ∑ s, S.net.tm (spS F) s := by
+  refine ⟨⟨fun s => h2 _ _, fun s t hst => ?_, fun q x => h3 q x⟩, ?_⟩
   · have k1 : S.glue (s.1, s.2) ≠ none := by
       show S.glue s ≠ none; rw [hst]; exact Option.some_ne_none _
     have k2 : S.glue (t.1, t.2) ≠ none := by
@@ -357,6 +401,13 @@ theorem realise : ∃ f, S.IsColouring f ∧ (2 * breaks f : ℤ) ≤
     rw [h5, breaks_eq, Fintype.sum_prod_type, ← mul_add, ← Finset.sum_add_distrib]
     push_cast
     exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun q _ => h4 q) (by norm_num)
+
+include hne hhard hall hstr in
+/-- **Lemma 3** for all links at once. -/
+theorem realise : ∃ f, S.IsColouring f ∧ (2 * breaks f : ℤ) ≤
+    2 * ∑ q, ((bq fun j => F (q, j) : ℕ) : ℤ) + ∑ s, S.net.tm (spS F) s := by
+  choose h h1 h2 h3 h4 using one_quad (S := S) F hne hall hstr
+  exact ⟨_, realise_of F hhard h h1 h2 h3 h4⟩
 
 end Real
 

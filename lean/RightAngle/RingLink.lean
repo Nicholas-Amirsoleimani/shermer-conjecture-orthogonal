@@ -5,9 +5,9 @@ public import RightAngle.Three
 
 /-! # The linking block; the three sets are sealed
 
-`Fl.link`: in a smallest set that cannot be coloured some even block has an exit in the arm part and
-one in the rest. `sealed`: if all three levels fail, no `X i` contains another `a j`, and all counts
-are equalities. -/
+`Fl0.link_or`: if every track of `X` has three conditions, then either some even block has an exit in the
+arm part and one in the rest, or two colourings of the parts fit after a turn. `FlMin.toFl`: in a smallest
+set that cannot be coloured there is such a block. -/
 
 @[expose] public section
 
@@ -92,8 +92,8 @@ theorem kd_even {i : Fin 3} {b : β} (h : R.kd blk i b ≠ .skip) : Even ((R.D b
 
 theorem bs_eq (i j : Fin 3) (b : β) : (R.D blk i).bs b = (R.D blk j).bs b := rfl
 
-namespace Fl
-variable {i : Fin 3} {X : Finset (Sd Q)} (h : R.Fl blk i X)
+namespace Fl0
+variable {i : Fin 3} {X : Finset (Sd Q)} (h : R.Fl0 blk i X)
 include h
 
 theorem mem_part {Y : Finset (Sd Q)} (hY : (R.L i).Sat Y) {t : Trk Q} (ht : t ∈ (R.L i).tks X) :
@@ -103,10 +103,15 @@ theorem mem_part {Y : Finset (Sd Q)} (hY : (R.L i).Sat Y) {t : Trk Q} (ht : t �
   rw [(h.sat.inter hY).mem_tks, (h.sat.sdiff hY).mem_tks, mem_inter, mem_sdiff]
   tauto
 
-/-- **The linking block.** -/
-theorem link : ∃ o ∈ X, ∃ o' ∈ X, o ∈ R.ex ∧ o' ∈ R.ex ∧ o ∈ R.arm i ∧ o' ∉ R.arm i ∧
-    blk o = blk o' ∧ Even ((R.D blk i).bs (blk o)) := by
-  by_contra hc
+/-- **The linking block**, or the colourings of the two parts fit after a turn. -/
+theorem link_or {φ χ : Trk Q → Col}
+    (hφ : (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks (X ∩ R.arm i)) φ)
+    (hχ : (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks (X \ R.arm i)) χ) :
+    (∃ o ∈ X, ∃ o' ∈ X, o ∈ R.ex ∧ o' ∈ R.ex ∧ o ∈ R.arm i ∧ o' ∉ R.arm i ∧
+      blk o = blk o' ∧ Even ((R.D blk i).bs (blk o))) ∨
+    ∃ j, (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks X)
+      fun t => if t ∈ (R.L i).tks (X ∩ R.arm i) then tnH j (φ t) else χ t := by
+  refine or_iff_not_imp_left.2 fun hc => ?_
   push Not at hc
   obtain ⟨k1, k2, k3⟩ := h.mem3
   have g1 := R.sat_L i (R.armS i)
@@ -125,9 +130,6 @@ theorem link : ∃ o ∈ X, ∃ o' ∈ X, o ∈ R.ex ∧ o' ∈ R.ex ∧ o ∈ R
   have hpart := fun t (ht : t ∈ (R.L i).tks X) => h.mem_part g1 ht
   have c1B : R.c1 i ∈ (R.L i).tks (X \ R.arm i) := ((hpart _ c1U).resolve_left fun h => c1A h.1).2
   have c2B : R.c2 i ∈ (R.L i).tks (X \ R.arm i) := ((hpart _ c2U).resolve_left fun h => c2A h.1).2
-  have rB : R.rr i ∉ (R.L i).tks (X \ R.arm i) := ((hpart _ rU).resolve_right fun h => h.1 rA).2
-  obtain ⟨φ, hφ⟩ := h.low _ sA fun h1 => c1A (h1 ▸ c1U)
-  obtain ⟨χ, hχ⟩ := h.low _ sB fun h1 => rB (h1 ▸ rU)
   have n0 : χ (R.c1 i) ≠ χ (R.c2 i) := hχ.prop _ c1B _ c2B (Or.inr (Or.inl ⟨rfl, rfl⟩))
   obtain ⟨j, hj⟩ := exists_tn (hφ.ne0 _ rA) (col_add_ne_zero.2 n0)
   let ψ : Trk Q → Col := fun t => if t ∈ (R.L i).tks (X ∩ R.arm i) then tnH j (φ t) else χ t
@@ -168,12 +170,14 @@ theorem link : ∃ o ∈ X, ∃ o' ∈ X, o ∈ R.ex ∧ o' ∈ R.ex ∧ o ∈ R
     rcases h2 with rfl | rfl
     · rw [ψB _ c1B]; exact col_ne_left (hχ.ne0 _ c2B)
     · rw [ψB _ c2B]; exact col_ne_right (hχ.ne0 _ c1B)
-  refine h.no ⟨ψ, ?_, ?_, ?_⟩
+  refine ⟨j, ?_, ?_, ?_⟩
   · intro t ht
+    show ψ t ≠ 0
     rcases hpart t ht with h1 | h1
     · rw [ψA t h1.1]; exact tnH_ne j (hφ.ne0 t h1.1)
     · rw [ψB t h1.2]; exact hχ.ne0 t h1.2
   · intro t ht u hu htu
+    show ψ t ≠ ψ u
     rcases hpart t ht with h1 | h1 <;> rcases hpart u hu with h2 | h2
     · rw [ψA t h1.1, ψA u h2.1]
       exact fun h3 => hφ.prop t h1.1 u h2.1 htu (tnH_inj j h3)
@@ -214,6 +218,19 @@ theorem link : ∃ o ∈ X, ∃ o' ∈ X, o ∈ R.ex ∧ o' ∈ R.ex ∧ o ∈ R
         (fun h1 t ht => key t (h1 ht) ((R.D blk i).exists_of_mem_supp ht))
         (fun t ht h1 => key t h1 ((R.D blk i).exists_of_mem_dbl ht))
 
-end Fl
+end Fl0
+
+/-- A smallest set that cannot be coloured has a linking block. -/
+theorem FlMin.toFl {i : Fin 3} {X : Finset (Sd Q)} (h : R.FlMin blk i X) : R.Fl blk i X := by
+  obtain ⟨k1, _, k3⟩ := h.toFl0.mem3
+  have g1 := R.sat_L i (R.armS i)
+  obtain ⟨φ, hφ⟩ := h.low ((R.L i).tks (X ∩ R.arm i)) (image_subset_image inter_subset_left)
+    fun h1 => R.arma i i (mem_inter.1 ((h.sat.inter g1).mem_tks.1
+      (h1 ▸ h.sat.mem_tks.2 k1 : R.c1 i ∈ (R.L i).tks (X ∩ R.arm i)))).2
+  obtain ⟨χ, hχ⟩ := h.low ((R.L i).tks (X \ R.arm i)) (image_subset_image sdiff_subset)
+    fun h1 => (mem_sdiff.1 ((h.sat.sdiff g1).mem_tks.1
+      (h1 ▸ h.sat.mem_tks.2 k3 : R.rr i ∈ (R.L i).tks (X \ R.arm i)))).2 (R.armn i)
+  exact ⟨h.toFl0, h.loop, (h.toFl0.link_or hφ hχ).resolve_right fun ⟨_, h1⟩ => h.no ⟨_, h1⟩⟩
+
 end Ring
 end RightAngle

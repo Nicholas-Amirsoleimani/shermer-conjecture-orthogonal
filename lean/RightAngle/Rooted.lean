@@ -458,28 +458,14 @@ def ExcPath (Adj : V → V → Prop) (D : Occ V ι β) (U : Finset V) (t p : V) 
     D.blk f1 = D.blk e1 ∧ D.blk f2 = D.blk e2 ∧ (D.blk g = D.blk e1 ∨ D.blk g = D.blk e2) ∧
     ∀ e ∈ D.E, e = e1 ∨ e = e2 ∨ e = f1 ∨ e = f2 ∨ e = g
 
-/-- **What one merge can give.** -/
-theorem merge_cases {a b : Col} (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0) {t p : V} {e1 e2 : ι}
-    (L : D.Leaf Adj U t p e1 e2) (htR : t ∉ R) :
-    Cub Adj (D.merge e1 e2 p) (U.erase t) R ∨ (∃ phi, D.Sol Adj U R a b phi) ∨
-      (R = ∅ ∧ ExcPath Adj D U t p e1 e2) := by
-  by_cases hn : ∀ e ∈ (D.merge e1 e2 p).E, ∀ e' ∈ (D.merge e1 e2 p).E,
-      (D.merge e1 e2 p).tr e = (D.merge e1 e2 p).tr e' →
-      (D.merge e1 e2 p).blk e = (D.merge e1 e2 p).blk e' → e = e'
-  · exact Or.inl (h.merge_cub L htR hn)
-  right
-  push Not at hn
-  obtain ⟨e, he, e', he', h1, h2, h3⟩ := hn
-  by_cases hM : ((D.merge e1 e2 p).supp (D.blk e1)).Nonempty
-  · -- (i)
-    left
-    obtain ⟨phi, h4⟩ := (h.toPre.merge L htR).solve hab ha hb he he' h3 h1 h2 (fun x hx => by
-      by_cases hx1 : (D.merge e1 e2 p).blk x = D.blk e1
-      · rw [hx1]; exact hM
-      · exact h.supp_other L hx hx1)
-    obtain ⟨c, h5⟩ := L.sol h.symm htR h4
-    exact ⟨_, h5⟩
-  -- (ii)
+/-- Part (ii) of the proof of `merge_cases`: if the merged block has an empty support, then `U` is the
+exceptional path, or there is a further leaf `c` with entries in the same two blocks, and `p` lies in the
+support of the block merged at `c`. -/
+theorem supp_empty_aux {t p : V} {e1 e2 : ι} (L : D.Leaf Adj U t p e1 e2) (htR : t ∉ R)
+    (hM : ¬ ((D.merge e1 e2 p).supp (D.blk e1)).Nonempty) :
+    (R = ∅ ∧ ExcPath Adj D U t p e1 e2) ∨
+      ∃ c z f1 f2, c ≠ t ∧ c ∉ R ∧ D.Leaf Adj U c z f1 f2 ∧ D.blk f1 = D.blk e1 ∧ D.blk f2 = D.blk e2 ∧
+        ((D.merge f1 f2 z).supp (D.blk f1)).Nonempty := by
   have hpar : ∀ q, q ≠ t → Even (D.cnt (D.blk e1) q + D.cnt (D.blk e2) q +
       if q = p then 1 else 0) := by
     intro q hq
@@ -547,7 +533,7 @@ theorem merge_cases {a b : Col} (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0) {t
     · rw [hf1b, hf2b]; exact L.blk
   by_cases hzp : z = p
   · -- `U` is the path
-    right
+    left
     subst hzp
     obtain ⟨g, hg, hgt, hgb⟩ : ∃ g ∈ D.E, D.tr g = z ∧ (D.blk g = D.blk e1 ∨ D.blk g = D.blk e2) := by
       rcases (by omega : 0 < D.cnt (D.blk e1) z ∨ 0 < D.cnt (D.blk e2) z) with h4 | h4
@@ -612,11 +598,49 @@ theorem merge_cases {a b : Col} (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0) {t
         rw [hz7, mem_singleton] at this
         tauto
       · have := hLc.ends x hx h4; tauto
+  · -- `p` is in the support of the block merged at `c`
+    right
+    refine ⟨c, z, f1, f2, hct, hcR, hLc, hf1b, hf2b, p, ?_⟩
+    rw [mem_supp, hLc.cnt_merged hcp.symm, hf1b, hf2b, ite_eq_right (Ne.symm hzp), hp1]
+    decide
+
+/-- If the block merged at a leaf has an empty support, then `U` is the exceptional path, or merging at
+another leaf gives a block with a non-empty support. -/
+theorem supp_empty {t p : V} {e1 e2 : ι} (L : D.Leaf Adj U t p e1 e2) (htR : t ∉ R)
+    (hM : ¬ ((D.merge e1 e2 p).supp (D.blk e1)).Nonempty) :
+    (R = ∅ ∧ ExcPath Adj D U t p e1 e2) ∨
+      ∃ c z f1 f2, c ∉ R ∧ D.Leaf Adj U c z f1 f2 ∧ ((D.merge f1 f2 z).supp (D.blk f1)).Nonempty :=
+  (h.supp_empty_aux L htR hM).imp_right fun ⟨c, z, f1, f2, _, h1, h2, _, _, h3⟩ =>
+    ⟨c, z, f1, f2, h1, h2, h3⟩
+
+/-- **What one merge can give.** -/
+theorem merge_cases {a b : Col} (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0) {t p : V} {e1 e2 : ι}
+    (L : D.Leaf Adj U t p e1 e2) (htR : t ∉ R) :
+    Cub Adj (D.merge e1 e2 p) (U.erase t) R ∨ (∃ phi, D.Sol Adj U R a b phi) ∨
+      (R = ∅ ∧ ExcPath Adj D U t p e1 e2) := by
+  by_cases hn : ∀ e ∈ (D.merge e1 e2 p).E, ∀ e' ∈ (D.merge e1 e2 p).E,
+      (D.merge e1 e2 p).tr e = (D.merge e1 e2 p).tr e' →
+      (D.merge e1 e2 p).blk e = (D.merge e1 e2 p).blk e' → e = e'
+  · exact Or.inl (h.merge_cub L htR hn)
+  right
+  push Not at hn
+  obtain ⟨e, he, e', he', h1, h2, h3⟩ := hn
+  by_cases hM : ((D.merge e1 e2 p).supp (D.blk e1)).Nonempty
+  · -- (i)
+    left
+    obtain ⟨phi, h4⟩ := (h.toPre.merge L htR).solve hab ha hb he he' h3 h1 h2 (fun x hx => by
+      by_cases hx1 : (D.merge e1 e2 p).blk x = D.blk e1
+      · rw [hx1]; exact hM
+      · exact h.supp_other L hx hx1)
+    obtain ⟨c, h5⟩ := L.sol h.symm htR h4
+    exact ⟨_, h5⟩
+  -- (ii)
+  rcases h.supp_empty_aux L htR hM with h4 | ⟨c, z, f1, f2, hct, hcR, hLc, hf1b, hf2b, hs⟩
+  · exact Or.inr h4
   · -- merge `c` instead of `t`
     left
-    have hzt : z ≠ t := by
-      rintro rfl
-      exact hcp (L.only c hcU (h.symm _ _ hLc.adj))
+    have hf1t : D.tr f1 = c := hLc.t1
+    have hf2t : D.tr f2 = c := hLc.t2
     have m1 : e1 ∈ (D.merge f1 f2 z).E :=
       hLc.mem_E.2 ⟨by rintro rfl; exact hct (hf2t.symm.trans L.t1), L.h1⟩
     have m2 : e2 ∈ (D.merge f1 f2 z).E :=
@@ -627,10 +651,7 @@ theorem merge_cases {a b : Col} (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0) {t
       (by rw [hLc.tr_ne n1, hLc.tr_ne n2, L.t1, L.t2])
       (by rw [hLc.blk_iff.2 (Or.inl hf1b.symm), hLc.blk_iff.2 (Or.inr hf2b.symm)]) (fun x hx => by
         by_cases hx1 : (D.merge f1 f2 z).blk x = D.blk f1
-        · rw [hx1]
-          refine ⟨p, ?_⟩
-          rw [mem_supp, hLc.cnt_merged hcp.symm, hf1b, hf2b, ite_eq_right (Ne.symm hzp), hp1]
-          decide
+        · rw [hx1]; exact hs
         · exact h.supp_other hLc hx hx1)
     obtain ⟨c', h5⟩ := hLc.sol h.symm hcR h4
     exact ⟨_, h5⟩

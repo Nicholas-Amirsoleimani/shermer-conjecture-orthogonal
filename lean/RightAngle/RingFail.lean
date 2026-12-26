@@ -6,8 +6,9 @@ public import RightAngle.Stuck
 /-! # Sets of tracks that cannot be coloured
 
 Level `i`; `c1, c2` = the two halves of the ring track cut at `a i`, `rr` = the track of the third
-side. `AdjP`: crossings, and `c1 c2`, `c2 rr`. `Fl i X`: the tracks of `X` are a smallest set that
-cannot be coloured. -/
+side. `AdjP`: crossings, and `c1 c2`, `c2 rr`. `Fl0 i X`: every track of `X` has three conditions; this
+is all that the counts need. `Fl i X`: moreover a block links the arm part of `X` to the rest. `FlMin i X`:
+the tracks of `X` are a smallest set that cannot be coloured. -/
 
 @[expose] public section
 
@@ -238,12 +239,24 @@ theorem gl (i : Fin 3) {X W : Finset (Sd Q)} (hX : R.B.Sat X) (hW : (R.L i).Sat 
   have h7 := cr_split hXW
   omega
 
-/-! ## Smallest sets that cannot be coloured -/
+/-! ## Sets of tracks with three conditions each -/
 
 variable (R blk)
 
+/-- every track of `X` has three conditions in `X` at level `i` -/
+structure Fl0 (i : Fin 3) (X : Finset (Sd Q)) : Prop where
+  sat : (R.L i).Sat X
+  k3 : ∀ t ∈ (R.L i).tks X, 3 ≤ R.kk blk i X t
+  ne : X.Nonempty
+
+/-- moreover some even block has an exit in the arm part of `X` and one in the rest -/
+structure Fl (i : Fin 3) (X : Finset (Sd Q)) : Prop extends R.Fl0 blk i X where
+  loop : R.c1 i ≠ R.c2 i
+  link : ∃ o ∈ X, ∃ o' ∈ X, o ∈ R.ex ∧ o' ∈ R.ex ∧ o ∈ R.arm i ∧ o' ∉ R.arm i ∧
+    blk o = blk o' ∧ Even ((R.D blk i).bs (blk o))
+
 /-- the tracks of `X` are a smallest set that cannot be coloured at level `i` -/
-structure Fl (i : Fin 3) (X : Finset (Sd Q)) : Prop where
+structure FlMin (i : Fin 3) (X : Finset (Sd Q)) : Prop where
   sat : (R.L i).Sat X
   k3 : ∀ t ∈ (R.L i).tks X, 3 ≤ R.kk blk i X t
   no : ¬ ∃ φ, (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks X) φ
@@ -292,9 +305,18 @@ theorem adjP_irrefl {i : Fin 3} (h : R.c1 i ≠ R.c2 i) (t : Trk Q) : ¬ R.AdjP 
     · exact this h2.symm
     · exact this h2
 
+/-- a set of tracks with three conditions each, as a set of sides -/
+theorem exists_fl0 {i : Fin 3} {W : Finset (Sd Q)} (hW : (R.L i).Sat W) {U : Finset (Trk Q)}
+    (hU : U ⊆ (R.L i).tks W) (hne : U.Nonempty) (hk : ∀ t ∈ U, 3 ≤ (U.filter (R.AdjP i t)).card +
+      ((R.D blk i).rel (R.kd blk i) U t).card) : ∃ X ⊆ W, (R.L i).tks X = U ∧ R.Fl0 blk i X := by
+  obtain ⟨X, h1, h2, rfl⟩ := Body.exists_sides hW hU
+  obtain ⟨t, ht⟩ := hne
+  obtain ⟨s, hs, _⟩ := mem_image.1 ht
+  exact ⟨X, h1, rfl, h2, hk, s, hs⟩
+
 theorem exists_fl {i : Fin 3} (hne : R.c1 i ≠ R.c2 i)
     (hno : ¬ ∃ φ, (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) ((R.L i).tks R.all) φ) :
-    ∃ X, R.Fl blk i X := by
+    ∃ X, R.FlMin blk i X := by
   obtain ⟨U, hU, hmin⟩ := exists_min_image
     (((R.L i).tks R.all).powerset.filter fun U =>
       ¬ ∃ φ, (R.D blk i).GoodOn (R.AdjP i) (R.kd blk i) U φ) card
@@ -318,15 +340,17 @@ theorem exists_fl {i : Fin 3} (hne : R.c1 i ≠ R.c2 i)
     omega)
   exact hUn ⟨_, h4⟩
 
-namespace Fl
-variable {i : Fin 3} {X : Finset (Sd Q)} (h : R.Fl blk i X)
-include h
-
-theorem ne : X.Nonempty := by
+/-- a smallest set that cannot be coloured is not empty -/
+theorem FlMin.toFl0 {i : Fin 3} {X : Finset (Sd Q)} (h : R.FlMin blk i X) : R.Fl0 blk i X := by
+  refine ⟨h.sat, h.k3, ?_⟩
   by_contra hc
   rw [not_nonempty_iff_eq_empty] at hc
   subst hc
   exact h.no ⟨0, (R.D blk i).goodOn_empty _ _ _⟩
+
+namespace Fl0
+variable {i : Fin 3} {X : Finset (Sd Q)} (h : R.Fl0 blk i X)
+include h
 
 theorem zb0 : (cr X X).card + 2 * (R.xt X X).card ≤ 2 * (R.Z X).card := by
   have h1 := R.zb h.sat.ops h.sat.ops Subset.rfl fun s hs => (h.sat s hs).1
@@ -464,6 +488,55 @@ theorem no_arm {j : Fin 3} (hij : i ≠ j) : ∀ s ∈ X, s ∉ R.arm j := by
     · exact h.sat.op_iff.1 (mem_inter.1 hs).1
   omega
 
-end Fl
+end Fl0
+
+/-! ## The two parts of a set can be coloured track by track -/
+
+/-- In a set of tracks of the arm some track has at most two conditions. -/
+theorem arm_hk (i : Fin 3) {X : Finset (Sd Q)} (hX : (R.L i).Sat X) (U : Finset (Trk Q))
+    (_ : ∅ ⊆ U) (hU : U ⊆ (R.L i).tks (X ∩ R.arm i)) (hne : U ≠ ∅) :
+    ∃ t ∈ U, t ∉ (∅ : Finset (Trk Q)) ∧
+      (U.filter (R.AdjP i t)).card + ((R.D blk i).rel (R.kd blk i) U t).card ≤ 2 := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨Y, h1, _, h2⟩ := exists_fl0 (blk := blk) (hX.inter (R.sat_L i (R.armS i))) hU
+    (ne_empty_iff_nonempty.1 hne) fun t ht => Nat.succ_le_of_lt (hc t ht (notMem_empty _))
+  exact R.arma i i (mem_inter.1 (h1 h2.mem3.1)).2
+
+/-- In a set of tracks outside the arm some track has at most two conditions. -/
+theorem rest_hk (i : Fin 3) {X : Finset (Sd Q)} (hX : (R.L i).Sat X) (U : Finset (Trk Q))
+    (_ : ∅ ⊆ U) (hU : U ⊆ (R.L i).tks (X \ R.arm i)) (hne : U ≠ ∅) :
+    ∃ t ∈ U, t ∉ (∅ : Finset (Trk Q)) ∧
+      (U.filter (R.AdjP i t)).card + ((R.D blk i).rel (R.kd blk i) U t).card ≤ 2 := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨Y, h1, _, h2⟩ := exists_fl0 (blk := blk) (hX.sdiff (R.sat_L i (R.armS i))) hU
+    (ne_empty_iff_nonempty.1 hne) fun t ht => Nat.succ_le_of_lt (hc t ht (notMem_empty _))
+  exact (mem_sdiff.1 (h1 h2.mem3.2.2)).2 (R.armn i)
+
+/-- the tracks of the arm part -/
+theorem mem_tks_arm {i : Fin 3} {X : Finset (Sd Q)} (hX : (R.L i).Sat X) {t : Trk Q} :
+    t ∈ (R.L i).tks (X ∩ R.arm i) ↔ t ∈ (R.L i).tks X ∧ t ∈ (R.L i).tks (R.arm i) := by
+  have hA := R.sat_L i (R.armS i)
+  constructor
+  · intro h
+    obtain ⟨s, hs, rfl⟩ := mem_image.1 h
+    exact ⟨mem_image_of_mem _ (mem_inter.1 hs).1, mem_image_of_mem _ (mem_inter.1 hs).2⟩
+  · rintro ⟨h1, h2⟩
+    obtain ⟨s, hs, rfl⟩ := mem_image.1 h1
+    exact mem_image_of_mem _ (mem_inter.2 ⟨hs, hA.mem_tks.1 h2⟩)
+
+/-- the tracks of the rest -/
+theorem mem_tks_rest {i : Fin 3} {X : Finset (Sd Q)} (hX : (R.L i).Sat X) {t : Trk Q} :
+    t ∈ (R.L i).tks (X \ R.arm i) ↔ t ∈ (R.L i).tks X ∧ t ∉ (R.L i).tks (R.arm i) := by
+  have hA := R.sat_L i (R.armS i)
+  constructor
+  · intro h
+    obtain ⟨s, hs, rfl⟩ := mem_image.1 h
+    exact ⟨mem_image_of_mem _ (mem_sdiff.1 hs).1, fun h => (mem_sdiff.1 hs).2 (hA.mem_tks.1 h)⟩
+  · rintro ⟨h1, h2⟩
+    obtain ⟨s, hs, rfl⟩ := mem_image.1 h1
+    exact mem_image_of_mem _ (mem_sdiff.2 ⟨hs, fun h => h2 (mem_image_of_mem _ h)⟩)
+
 end Ring
 end RightAngle

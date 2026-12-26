@@ -1,4 +1,6 @@
-# Audit of the statement of `orthogonal_art_gallery_with_holes` (23 December 2026)
+# Audit of the statement of `orthogonal_art_gallery_with_holes` (23 December 2026) and of the statement about polynomial time (26 December 2026)
+
+Sections 1 to 6 are about the first theorem, section 7 is about the second.
 
 ## Verdict: FAITHFUL WITH REMARKS
 
@@ -118,6 +120,40 @@ Checked again after the change:
 - `lake comparator` accepts `Solution.lean` against `Challenge.lean`.
 
 These checks were made by Claude (Anthropic) as well.
+
+## 7. The second theorem: guards in polynomial time (26 December 2026)
+
+**Verdict: FAITHFUL.** `orthogonal_guards_in_polynomial_time` says: there are one program and numbers c, d, chosen before P, such that for every
+region P the program stops after at most c n^d steps and has then written at most floor((n + h)/4) numbers of corners that together see all of P.
+
+| Lean (`Algorithm/Machine.lean`, repeated in `Challenge.lean`) | In ordinary words | Against the usual meaning |
+|---|---|---|
+| `∃ p c d, ∀ h C P` | one program and one pair of constants for all inputs | the order that is needed |
+| `Prog` | ten instructions: constant, +, -, read, write, two comparisons of corners, "first p, then q", if, while | a random access machine; no multiplication, no instruction that does more than one step of work |
+| `Run K W p s s' t` | p, started in s, stops in s' after exactly t steps | every instruction and every test costs 1 ("first p, then q" costs what p and q cost together). `Run.unique`: result and number of steps are determined |
+| `W` | no number above W appears (`Run.bounded`, `start_le`) | with W = c n^d: words of O(log n) bits. (The numbers at the start are at most n, and n is at most c n^d, because c and d must be at least 1.) A program cannot notice or use W, because there is no run at all if a number would be larger |
+| `lessX`, `lessY` | does corner b lie further left (lower) than corner c? | the only access to the real coordinates. For a number that is not the number of a corner there is no answer and no run |
+| `corners` | all corners in one list, polygon after polygon | corner j of polygon i has the number N_0 + ... + N_(i-1) + j (`corners_get`), and the list has n entries (`length_corners`) |
+| `start` | the memory holds h + 1 and the numbers of corners, all else is 0 | nothing about P is given away: not which polygon is the outer one, not the direction of the polygons |
+| `GoodOutput` | m 0 = g, then g numbers of corners | g at most floor((n + h)/4), all numbers below n, every point of P seen by a closed segment in P |
+
+Checks of the words, proved in `Algorithm/Checks.lean` and `Algorithm/Machine.lean`: the second theorem implies the first one (`main_of_polynomial`); a larger bound W does no harm
+(`Run.mono`); a program changes at most as many cells as it has steps (`Run.changed`).
+
+Remarks: (1) The theorem says that a program exists. The proof builds it, but does not print it. (2) The constants are not worked out. (3) The
+bound O(n log n) of the paper is written down as `FastStatement` and is not proved in Lean. (4) For input that is not the boundary of a region nothing
+is claimed. (5) The folder `Algorithm/` defines a few small tactics of its own (`poly`, `regs`, `unfold_matches`). They only write proofs,
+which Lean checks like all others; no definition of the statement uses them. (6) An earlier version answered questions about numbers that are no corners as if the corner were (0, 0). That was harmless, and it was changed.
+
+Checked on 26 December 2026, on a copy put together from nothing: a build of all files without error; `leanchecker` on all 110 modules that contain
+proofs, exit code 0; the axioms of all 7,896 declarations (only the three standard ones); `lake comparator` with both theorems. SHA-256 of `Challenge.lean`
+now begins `9869ece7f7553391`, of `Algorithm/Machine.lean` `f32fc1472760a05d`.
+
+The 73 files of the first theorem are unchanged, except six of `Rooms/` and 15 of `RightAngle/`, whose proofs were cut into smaller lemmas, so that the
+algorithm can use the parts. All 2,137 constants written in the published files were compared inside Lean with the new ones (names, statements, bodies of
+definitions). 15 have another name now or are gone, and 13 have another statement. All of them are inner lemmas: `Pos.ceil` and `Pos.Model.step` in `Rooms/`,
+the others around the structure `Ring.Fl` in the files `Ring*.lean` of `RightAngle/`. All other statements and definitions are the same, among them the two main theorems of the
+two halves (`theorem3`, `orthogonal_art_gallery_with_holes`) and everything in `Challenge.lean` about the first theorem. These checks were made by Claude (Anthropic) as well.
 
 ## Files
 

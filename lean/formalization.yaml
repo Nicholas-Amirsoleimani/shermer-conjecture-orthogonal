@@ -15,7 +15,11 @@ project:
     into convex quadrilaterals and colors their corners with four colors so that every
     quadrilateral has all four colors and, summed over all corners, at most h additional colors
     are used. The guards are the corners that carry the rarest color. That the bound is attained
-    for some polygons for every h is shown in the accompanying paper, not in Lean.
+    for some polygons for every h is shown in the accompanying paper, not in Lean. A second theorem
+    says that the guards can be computed in polynomial time: there are one program for a random access
+    machine, with its steps counted, and constants c and d such that for every such polygon it finds
+    them in at most c n^d steps; it gets the numbers of corners of the boundary polygons and may ask
+    which of two corners lies further left or lower.
   authors:
     - "Nicholas Amirsoleimani"
   license: "Apache-2.0"
@@ -23,20 +27,22 @@ project:
     - "Nicholas Amirsoleimani"
 
 classification:
-  arxiv: [cs.CG, math.CO]
-  msc2020: [68U05, 05C10, 05C15, 52C99]
+  arxiv: [cs.CG, math.CO, cs.DS]
+  msc2020: [68U05, 05C10, 05C15, 52C99, 68W40]
 
 sources:
   - title: "A proof of Shermer's conjecture for orthogonal polygons with holes"
     authors:
       - "Nicholas Amirsoleimani"
     type: paper
-    location: "paper/main.pdf in this repository (30 pages, 23 December 2026)"
+    location: "paper/main.pdf in this repository (33 pages, 26 December 2026)"
     relationship: formalizes
     note: >-
-      Theorem 1.2 of the paper is the theorem proved here. The paper is a preprint. It has not been
+      Theorem 1.2 of the paper is the first theorem proved here. The second one is the
+      statement of Theorem 11.1 with a weaker bound for the time, not a proof about the algorithm of
+      Section 11: the paper proves O(n log n), Lean a polynomial. The paper is a preprint. It has not been
       peer reviewed, and no human expert has checked it yet. The formal proof follows a route that
-      differs in places from the paper (see fidelity and Section 12 of the paper), so Lean verifies
+      differs in places from the paper (see fidelity and Section 13 of the paper), so Lean verifies
       the theorem, not every sentence of the paper.
     license: "CC-BY-4.0"
     author_endorsement: participated
@@ -160,15 +166,20 @@ status:
   scope: >-
     Proved in full: the upper bound floor((n+h)/4) for vertex guards, for every h and without a
     general position assumption, for closed regions bounded by h + 1 pairwise disjoint simple
-    orthogonal polygons. Not formalized: the lower bound (polygons that need this many guards),
-    which is in Section 11 of the paper. Not covered: holes that touch each other or the outer
-    boundary. The folder Audit derives the same theorem from two other sets of definitions, which
+    orthogonal polygons; and that one program finds such guards in polynomial time. Not formalized: the lower bound (polygons that need this many guards),
+    which is in Section 12 of the paper, and the running time O(n log n) of its
+    Section 11; the machine-checked bound is c n^d with constants c and d that are not worked out. Not covered: holes that touch each other or the outer
+    boundary. The folder Audit derives the first theorem from two other sets of definitions, which
     are not part of the compared statement.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
   main_results:
     - declaration: shermer_conjecture_orthogonal
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: orthogonal_guards_in_polynomial_time
       file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
@@ -184,9 +195,9 @@ automation:
         moved the files to Lean's module system and wrote Challenge.lean, Solution.lean and a draft
         of this file.
       cost:
-        wall_time: "Lean files: about three and a half hours (23 December 2026)"
+        wall_time: "Lean files: about three and a half hours (23 December 2026); folder Algorithm: about four and a half hours (26 December 2026)"
         spend_usd: "subscription-based"
-        hardware: "one laptop"
+        hardware: "one laptop, for the folder Algorithm two"
     - method: agent
       models: ["Claude Opus 5.6", "Claude Opus 5.5", "Claude Fable 5.2"]
       framework: "Claude Code"
@@ -211,9 +222,13 @@ fidelity:
     not named, and inside and outside are not defined: P is a set, and the polygons are its
     boundary. Audit/OwnTheoremB.lean proves that every region built as "outer polygon without the
     insides of its holes" satisfies the hypotheses. (4) The formal proof differs in places from the
-    written proof. Section 12 of the paper lists the differences: in particular, Sections 6 to 8 of
+    written proof. Section 13 of the paper lists the differences: in particular, Sections 6 to 8 of
     the paper have not been checked by Lean as they are written, and for Section 9 the formal proof
-    confirms the statement and the plan, not each sentence.
+    confirms the statement and the plan, not each sentence. (5) The second theorem says that a
+    program exists; the program is built inside the proof and is not meant to be run. It is not the
+    program of the folder algorithm, and it is slower than the algorithm of the paper. The coordinates are
+    real numbers; the machine can only compare those of two corners. Numbers in the machine are at
+    most c n^d, so they have O(log n) bits. For input that does not bound a region nothing is claimed.
 
 review:
   status: "agent-reviewed"
@@ -225,6 +240,8 @@ review:
     derived the theorem from two sets of definitions of its own (AUDIT.md and the folder Audit).
     That audit was made before the files were moved to Lean's module system; the move changed only
     module headers, imports, visibility and three comments, and all checks were repeated after it.
+    The statement of the second theorem was read line by line by another separate AI session
+    (AUDIT.md, section 7); all files were built and replayed again.
 
 alignment:
   namespace: "Rooms"
@@ -233,7 +250,19 @@ alignment:
       lean: "shermer_conjecture_orthogonal"
       module: "Solution"
       status: "proved"
-      note: "The compared theorem. More general than the source in that P need not be connected."
+      note: "A compared theorem. More general than the source in that P need not be connected."
+    - source: "Paper, Theorem 11.1, with c n^d steps in place of O(n log n)"
+      lean: "orthogonal_guards_in_polynomial_time"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        A compared theorem. Weaker than the source in the running time, more general in that P need
+        not be connected.
+    - source: "Paper, Theorem 11.1: O(n log n) steps"
+      lean: "Algorithm.FastStatement"
+      module: "Algorithm.Machine"
+      status: "stated only, not proved"
+      note: "Only stated, not proved. Not among the compared theorems."
     - source: "Paper, Theorem 4.1"
       lean: "RightAngle.theorem3"
       module: "RightAngle.RingRegion"

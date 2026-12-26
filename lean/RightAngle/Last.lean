@@ -438,6 +438,19 @@ theorem concl (hev : ∀ b, Even ((S.occ blk).bs b)) : S.Concl blk sp := by
 
 end Conf
 
+/-- The names of section 6.1 for a stuck set: the exceptional case of section 6. -/
+theorem Sys.Stuck.exists_conf {S : Sys V ι} {blk : ι → β} {U : Finset V} (h : S.Stuck blk U)
+    (sp : ∀ s, Spine S blk s) :
+    ∃ s s' t1 t2 p p', Conf S blk U s s' t1 t2 p p' (sp s) := by
+  obtain ⟨s, s', t1, t2, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h.names
+  have mt1 : t1 ∈ U := by rw [h4]; simp
+  have ms' : s' ∈ U := by rw [h4]; simp
+  obtain ⟨p, hp, p', hp', q1, q2, q3, q4⟩ := h.pair mt1 ms' (Ne.symm h5)
+    (fun h => h3 (S.symm _ _ h))
+  obtain ⟨h10, h11⟩ := h.same_side (sp s) h1 h2 h3 h4 h5 h6 h7 h8 h9 hp hp' q1 q2 q3 q4
+  exact ⟨s, s', t1, t2, p, p',
+    ⟨h, h1, h2, h3, h4, h5, h6, h7, h8, hp, hp', q1, q2, q3, q4, h10, h11⟩⟩
+
 /-- **Theorem 1 for the tracks.** If every track `s` has a `Spine`, then some proper colouring of
 the tracks makes all blocks good, for every relation `Rt` with the rule (2.1) and the sign rules. -/
 theorem Sys.main (S : Sys V ι) (blk : ι → β) (hev : ∀ b, Even ((S.occ blk).bs b))
@@ -450,14 +463,7 @@ theorem Sys.main (S : Sys V ι) (blk : ι → β) (hev : ∀ b, Even ((S.occ blk
   rcases S.good_or_stuck (blk := blk) hev with ⟨phi, h1⟩ | ⟨U, h⟩
   · exact ⟨phi, h1.ne0, h1.prop, fun Rt hRt _ b hb =>
       Occ.goodB_of_kind0 h1 S.tr_mem (S.ends_card_le blk) hRt rfl hb⟩
-  · obtain ⟨s, s', t1, t2, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h.names
-    have mt1 : t1 ∈ U := by rw [h4]; simp
-    have ms' : s' ∈ U := by rw [h4]; simp
-    obtain ⟨p, hp, p', hp', q1, q2, q3, q4⟩ := h.pair mt1 ms' (Ne.symm h5)
-      (fun h => h3 (S.symm _ _ h))
-    obtain ⟨h10, h11⟩ := h.same_side (sp s) h1 h2 h3 h4 h5 h6 h7 h8 h9 hp hp' q1 q2 q3 q4
-    have C : Conf S blk U s s' t1 t2 p p' (sp s) :=
-      ⟨h, h1, h2, h3, h4, h5, h6, h7, h8, hp, hp', q1, q2, q3, q4, h10, h11⟩
+  · obtain ⟨s, s', t1, t2, p, p', C⟩ := h.exists_conf sp
     obtain ⟨phi, a1, a2, a3⟩ := C.concl hev
     exact ⟨phi, a1, a2, fun Rt hRt hs b hb => a3 Rt hRt (hs s) b hb⟩
 
